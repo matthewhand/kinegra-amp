@@ -1952,6 +1952,7 @@ func _build_gesture_settings(parent):
 	webcam_gestures.rect_min_size.y=52
 	parent.add_child(webcam_gestures)
 	webcam_gestures.connect("toggled",self,"_set_webcam_gestures")
+	webcam_gestures.connect("focus_entered",page_scroller,"ensure_control_visible",[webcam_gestures],CONNECT_DEFERRED)
 	_label(parent,"Cross arms to open 3D controls, lower your hands, then reach deliberately into a button. The camera measures screen-plane movement, not punch depth. Gestures are off by default; enabling them also enables Webcam. Menus pause recognition.",24)
 	gesture_mode_choice=OptionButton.new()
 	gesture_mode_choice.add_item("Crossed arms: 3D controls")
@@ -1989,6 +1990,7 @@ func _restore_gesture_setup(setup):
 		gesture_choices[action].hint_tooltip=gesture_choices[action].get_item_text(gesture_choices[action].selected)+"\n"+gesture_policy.recipe(gesture_policy.bindings[action])
 func _set_webcam_gestures(value):
 	gesture_policy.configure(value,gesture_policy.bindings)
+	webcam_gestures.set_pressed_no_signal(gesture_policy.enabled)
 	body_control_policy.cancel()
 	if value and pose_visual!=null and pose_visual.webcam_connected and pose_visual.mode=="off":pose_visual.set_mode("live")
 	_refresh_pose_control_budget()

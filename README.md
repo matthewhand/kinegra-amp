@@ -28,9 +28,9 @@ Use the remote’s D-pad and OK, or a controller’s D-pad and A. Back/B closes 
 
 ## See the player
 
-![Amp’s desktop preview showing an offline track, the Queue button and the Play, Pause and Next controls](docs/readme/kinegra-amp-preview.png)
+![Silent desktop demo of Kinegra Amp playing a local track, opening a three-track queue, and switching to fullscreen artwork and animated dancers](docs/readme/kinegra-amp-hero.gif)
 
-This still comes from a Godot/Linux desktop demo made with synthetic music, artwork and track names. The sequence shows local playback, a three-track queue and fullscreen artwork with procedural dancers. [Watch the silent 16-second demo (GIF, about 3 MB)](docs/readme/kinegra-amp-hero.gif) · [How the demo was made](docs/DEMO.md)
+This 16-second Godot/Linux capture uses generated audio, fictional track names and synthetic artwork. It is not a SHIELD recording. [View the still image](docs/readme/kinegra-amp-preview.png) · [How to reproduce the capture](docs/DEMO.md)
 
 ## Optional features
 

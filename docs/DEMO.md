@@ -1,6 +1,6 @@
 # Demonstration media
 
-The [silent demo](readme/kinegra-amp-hero.gif) was rendered in Godot on Linux from 1.0.10-era source and published in [commit `5e45a0d`](https://github.com/matthewhand/kinegra-amp/commit/5e45a0d2dca16d716f67b37ba7ebcb82d405403e). The README still is frame 8 of that animation. For Android-device and streaming coverage, see [Testing and compatibility](VALIDATION.md).
+The [silent demo](readme/kinegra-amp-hero.gif) was stitched from 96 screenshots of a running Godot 3.6.3 desktop preview on Linux, using source based on the 1.0.19 beta. The [still image](readme/kinegra-amp-preview.png) is the ninth captured screenshot, before the queue opens. This is a desktop capture, not validation of the released Android APK. For device and streaming coverage, see [Testing and compatibility](VALIDATION.md).
 
 The animation starts on the local player with playback controls and procedural dancers. It opens the three-track queue, switches to fullscreen artwork with remote shortcuts, then shows artwork without the animated scene.
 

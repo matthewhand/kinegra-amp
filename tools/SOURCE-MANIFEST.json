@@ -16,7 +16,7 @@
     },
     "README.md": {
       "mode": "100644",
-      "sha256": "11be9e2e288eca912d2ac3ba51e0c5428ef29d61a226db67b66c4c68eb3cef0f"
+      "sha256": "b9cf4888977d098457aa6c495fcaab36afee18765fc5084718fec10a6e624bae"
     },
     "android_secure_storage/README.md": {
       "mode": "100644",
@@ -548,7 +548,7 @@
     },
     "app/scripts/Main.gd": {
       "mode": "100644",
-      "sha256": "08a6432b1a098b0c9995c7b2115e88baf10293c7c9328b8179366546a73b05f5"
+      "sha256": "c069fb7ed2ee94986f50b53b17370128ff73976694df6f4d7cc6c8c57e4687c5"
     },
     "app/scripts/ModalFocus.gd": {
       "mode": "100644",
@@ -580,7 +580,7 @@
     },
     "app/scripts/OfflineMusic.gd": {
       "mode": "100644",
-      "sha256": "0d78673e0f1dc50f1a3f3694eb3bb456b13d5def7144cc8029c4022befe2b638"
+      "sha256": "133ad15f72cd8bbb02120347f164f54e7938cf3a8e49558bbd0a5cb3a2f67cba"
     },
     "app/scripts/OfflinePcmStaging.gd": {
       "mode": "100644",
@@ -588,7 +588,7 @@
     },
     "app/scripts/OfflineQueueSave.gd": {
       "mode": "100644",
-      "sha256": "1f6461496ed07e209fa8af9dfd07741df7a74bb3181cc0a94666029b90c81de5"
+      "sha256": "5c66b224c113aed0d0e7745e236819b18b12714ac55897ec17b6641e6305d00a"
     },
     "app/scripts/OriginalHorizon.gd": {
       "mode": "100644",
@@ -752,7 +752,7 @@
     },
     "app/tests/test_android_offline_playback.gd": {
       "mode": "100644",
-      "sha256": "718814ea624f22c303ae5b080ec298d98e4a24bd89e43b775b4a48a525a99191"
+      "sha256": "66022fa9a08f69fb1cdf1a335afc4033937dce8654cb6e16d0a296c1944c5eec"
     },
     "app/tests/test_android_sendspin_service_facade.gd": {
       "mode": "100644",
@@ -872,7 +872,7 @@
     },
     "app/tests/test_legacy_v1_checkpoint_security.gd": {
       "mode": "100644",
-      "sha256": "ca9e474e5a7ca70774cac0046a174a499c3039a90906ca66145f5dcfeb04eb22"
+      "sha256": "f72247af7a77f32845c50f0cf1541f4911427ee1fd257e92e01e0f94aee778a8"
     },
     "app/tests/test_library_marker_boundary.gd": {
       "mode": "100644",
@@ -1036,7 +1036,7 @@
     },
     "app/tests/test_offline_queue_save.gd": {
       "mode": "100644",
-      "sha256": "9c6bc1094f58034c3158fd6e42550ccb9caf8c148da667b45652b37220537e33"
+      "sha256": "63344bf4e0606332fe05a01d1685207598c33b551ed36f2c9ec82eb884cd94f6"
     },
     "app/tests/test_offline_seek.gd": {
       "mode": "100644",
@@ -1164,7 +1164,7 @@
     },
     "app/tests/test_settings_control_reachability.gd": {
       "mode": "100644",
-      "sha256": "e879afef22a265b2d1a59fe75b2d16f07c51e4c328d874b76b14d7235347988c"
+      "sha256": "626b9f50f9dca6db583eb38d5eceb6ed251a2f44d318195d70014c2f60068c72"
     },
     "app/tests/test_setup_ui.gd": {
       "mode": "100644",
@@ -1188,7 +1188,7 @@
     },
     "app/tests/test_transport_controls.gd": {
       "mode": "100644",
-      "sha256": "34b1150755d36bcf4d300f70d6b5ac6d36d1f719527178a40af25fe40a0b0bd3"
+      "sha256": "5b3c093cb17097c16256240230424522186b83c2a36b4d405ef0c1cb75baa08c"
     },
     "app/tests/test_tv_aspect_bounds.gd": {
       "mode": "100644",
@@ -1300,7 +1300,7 @@
     },
     "docs/DEMO.md": {
       "mode": "100644",
-      "sha256": "88a6f61a42d20ad913598160b1e2b282d585f8c4f04c7a005abe660a28a563c7"
+      "sha256": "5244ba2b358eb3f6fdec81689f7f21f1cdf694d5ec8fdb4fa725db608e724b0b"
     },
     "docs/DEVELOPMENT.md": {
       "mode": "100644",
@@ -1360,11 +1360,11 @@
     },
     "docs/readme/kinegra-amp-hero.gif": {
       "mode": "100644",
-      "sha256": "fdc4d77d95aeee7bdf6c5c1b4a627098324950408e6706e951beeb4798c787d1"
+      "sha256": "89a96a1bff6312cf516db6817a32c6fe8751e2194b40d6f8e819dd9fc93ce536"
     },
     "docs/readme/kinegra-amp-preview.png": {
       "mode": "100644",
-      "sha256": "2709cd583f87b3e31bcb612b3ee88c94568443bfa3b9f195aafb3b4215457aee"
+      "sha256": "2041114968260cb21024edb2fccfa17e1f645c072c6ff96a5d7947d77bcbf82e"
     },
     "native/GODOT-AUDIO-CLEANUP.md": {
       "mode": "100644",
@@ -1996,7 +1996,7 @@
     },
     "tools/capture_hero.py": {
       "mode": "100644",
-      "sha256": "4d277ff18ea5145d37f6d00ab8cb6be080bce05ec20bbf9a8f4a4ed942498e39"
+      "sha256": "5e05ccb72be2dd3a2eaf37bdec68ed34e0109dd67dce89cd2a7fbcc6f068c7c9"
     },
     "tools/check_source.py": {
       "mode": "100644",

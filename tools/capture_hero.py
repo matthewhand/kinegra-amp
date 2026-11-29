@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render a silent, synthetic-only hero animation from the current app source."""
 from pathlib import Path
-import argparse, os, subprocess, shutil, json, hashlib
+import argparse, os, subprocess, shutil, json, hashlib, re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +17,7 @@ def main():
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', METHEXIS_SOURCE_TEST='1')
     env.pop('DISPLAY', None)
     preview = output / 'preview'
-    subprocess.run(['python3', str(ROOT/'tools/build_preview.py'), '--godot', str(args.godot), '--output', str(preview)], env=env, check=True)
+    subprocess.run([sys.executable, str(ROOT/'tools/build_preview.py'), '--godot', str(args.godot), '--output', str(preview)], env=env, check=True)
     app = preview / 'app'
     titles = [('Review sample 1','Prism Circuit'),('Review sample 2','Midnight Geometry'),('Review sample 3','Signal Garden'),('Review sample 4','Glass Horizon')]
     for path in (app/'scripts').glob('*.gd'):
@@ -37,13 +37,16 @@ def main():
     (output/'capture.log').write_text(p.stdout+p.stderr)
     if p.returncode or any(x in p.stdout+p.stderr for x in ['SCRIPT ERROR','Parse Error']):
         raise RuntimeError('Capture failed; inspect capture.log')
-    assert len(list(frames.glob('frame-*.png')))==96
+    if len(list(frames.glob('frame-*.png')))!=96:
+        raise RuntimeError('Expected 96 captured app frames; inspect capture.log')
     font=ROOT/'app/assets/fonts/DejaVuSans.ttf'
     caption='DESKTOP PREVIEW - Demo music and artwork'
     filters=f"pad=iw:ih+40:0:0:color=0x091122,drawtext=fontfile='{font}':text='{caption}':fontcolor=0xcbd5e1:fontsize=16:x=16:y=h-28,split[a][b];[a]palettegen=stats_mode=diff:max_colors=256[p];[b][p]paletteuse=dither=sierra2_4a"
     gif=output/'kinegra-amp-hero.gif'
     subprocess.run(['ffmpeg','-hide_banner','-nostdin','-v','error','-threads','2','-framerate','6','-i',str(frames/'frame-%03d.png'),'-filter_complex',filters,'-map_metadata','-1','-an','-loop','0',str(gif)],check=True)
-    (output/'hero.json').write_text(json.dumps({'application':'Kinegra Amp','base_version':'1.0.10','source_preview':True,'released_apk_unchanged':True,'frames':96,'fps':6,'silent':True,'synthetic_only':True,'device_capture':False,'camera_or_account_access':False,'sha256':hashlib.sha256(gif.read_bytes()).hexdigest()},indent=2)+'\n')
+    preset=(ROOT/'app/export_presets.cfg').read_text()
+    version=re.search(r'^version/name="([^"]+)"$',preset,re.MULTILINE).group(1)
+    (output/'hero.json').write_text(json.dumps({'application':'Kinegra Amp','base_version':version,'source_preview':True,'released_apk_unchanged':True,'frames':96,'fps':6,'silent':True,'synthetic_only':True,'device_capture':False,'camera_or_account_access':False,'sha256':hashlib.sha256(gif.read_bytes()).hexdigest()},indent=2)+'\n')
     print('HERO_READY='+str(gif))
 
 if __name__=='__main__': main()

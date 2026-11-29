@@ -53,8 +53,8 @@ func run():
         app.sendspin_facade=null
     if mode=="legacy-journal":
         var legacy={"version":1,"binding":saver._binding(panel.endpoint_edit.text,OS.get_environment("OFFLINE_SOURCE_URL")),
-            "entries":[{"queue_item_id":"old","name":"Legacy pending track","media":{"provider":"library","item_id":"0"}}],
-            "outcomes":[""],"download_hash":""}
+            "entries":[{"queue_item_id":"skipped","name":"Unavailable","media":{}},{"queue_item_id":"old","name":"Legacy pending track","media":{"provider":"library","item_id":"0"}}],
+            "outcomes":["skipped",""],"download_hash":""}
         check(saver._write_checkpoint_file(saver.checkpoint_path,legacy,saver.MAX_SNAPSHOT_BYTES),"legacy_fixture_written")
         saver._restore_checkpoint()
         check(saver.has_pending(),"prior_version_checkpoint_restored")
@@ -126,7 +126,9 @@ func run():
         check(paused_during_stall and saver.state=="complete" and saver.copied==2 and not saver.has_pending(),"stalled_copy_resumes_without_missing_tracks")
         check(app.offline_music.user_library.slots.size()==2 and saver.saved_indices.size()==2,"stalled_copy_keeps_one_file_per_track")
     elif mode=="legacy-journal":
-        check(saver.state=="complete" and saver.copied==1 and not saver.has_pending(),"prior_version_checkpoint_finishes")
+        check(saver.state=="complete" and saver.copied==1 and saver.skipped==1 and not saver.has_pending(),"prior_version_checkpoint_finishes")
+        saver._restore_checkpoint()
+        check(saver.outcomes[0]=="skipped" and saver.saved_positions==[1] and not saver.has_pending(),"rewritten_legacy_checkpoint_preserves_skip_and_order")
     elif mode in ["cancel","resume-start"]:
         check(saver.state=="paused" and saver.has_pending() and saver.copied>=1,"pause_keeps_completed_files_and_checkpoint")
         if mode=="resume-start":

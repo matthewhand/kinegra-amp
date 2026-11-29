@@ -24,6 +24,9 @@ var _native_token = 0
 var _token_counter = 0
 var _native_state = {}
 var _native_deadline = 0
+var _native_queue_dirty = false
+var _stopping_native_token = 0
+var _stopping_native_deadline = 0
 var _native_poll = 0.0
 var _native_analysis_after = 0
 var _native_analysis = {}
@@ -230,13 +233,16 @@ func _native_command(command, argument = 0):
     return _native_token != 0 and android_playback.backgroundLocalCommand(_native_token,command,argument) == true
 
 func _update_native_queue():
-    if _native_token != 0:
-        android_playback.updateBackgroundLocal(_plan())
+    if _native_token == 0:return
+    _native_queue_dirty = true
+    if _native_deadline == 0:
+        _native_queue_dirty = android_playback.updateBackgroundLocal(_plan()) != true
 
 func _start_native(occurrence = 0):
     _token_counter += 1
     _native_token = _token_counter
     _native_deadline = OS.get_ticks_msec() + 5000
+    _native_queue_dirty = false
     _native_state = {}
     _native_analysis_after = 0
     _native_analysis = {}
@@ -261,6 +267,20 @@ func _refresh_native():
     _native_deadline = 0
     var previous = is_playing()
     _native_state = state
+    _consume_native_queue(state)
+    var index = int(state.get("track",-1))
+    if index != track_index and _uses_android_file(index):
+        track_index = index
+        emit_signal("track_changed",current_title())
+        emit_signal("favorite_changed",playlists.is_favorite(index))
+    var terminal = state.get("state") in ["stopped","error"]
+    if terminal: _native_token = 0
+    elif _native_queue_dirty: _update_native_queue()
+    if previous != is_playing() or terminal:
+        emit_signal("music_state_changed",is_playing())
+    if state.get("state") == "error": emit_signal("local_playback_failed")
+
+func _consume_native_queue(state):
     var consumed = {}
     for serial in state.get("consumed",[]):
         consumed[int(serial)] = true
@@ -270,17 +290,19 @@ func _refresh_native():
             upcoming_queue.remove(at)
             _queue_occurrences.remove(at)
             changed = true
-    if changed: _changed_queue()
-    var index = int(state.get("track",-1))
-    if index != track_index and _uses_android_file(index):
-        track_index = index
-        emit_signal("track_changed",current_title())
-        emit_signal("favorite_changed",playlists.is_favorite(index))
-    var terminal = state.get("state") in ["stopped","error"]
-    if terminal: _native_token = 0
-    if previous != is_playing() or terminal:
-        emit_signal("music_state_changed",is_playing())
-    if state.get("state") == "error": emit_signal("local_playback_failed")
+    if changed:
+        _changed_queue()
+        if _native_token != 0 and state.get("token") != _native_token: _update_native_queue()
+
+func _refresh_stopping_native():
+    if _stopping_native_token == 0: return
+    var raw = android_playback.backgroundLocalSnapshot()
+    var decoded = JSON.parse(raw) if typeof(raw) == TYPE_STRING and raw.length() <= 120000 else null
+    var state = decoded.result if decoded != null and decoded.error == OK and typeof(decoded.result) == TYPE_DICTIONARY else {}
+    if state.get("source") == "local" and state.get("token") == _stopping_native_token:
+        _consume_native_queue(state)
+        if state.get("state") in ["stopped","error"]: _stopping_native_token = 0
+    if OS.get_ticks_msec() >= _stopping_native_deadline: _stopping_native_token = 0
 
 func android_analysis_sample(now_ms):
     if not is_android_playback() or not is_playing(): return {}
@@ -313,6 +335,7 @@ func play():
     return is_playing()
 
 func _process(delta):
+    _refresh_stopping_native()
     if _native_token != 0:
         _native_poll -= delta
         if _native_poll <= 0:
@@ -352,7 +375,10 @@ func toggle():
 
 func stop():
     if is_android_playback():
-        _native_command("stop")
+        _refresh_stopping_native()
+        if _native_command("stop"):
+            _stopping_native_token = _native_token
+            _stopping_native_deadline = OS.get_ticks_msec() + 1000
         _native_token = 0
         _native_state = {}
     _advance_on_natural_finish = false

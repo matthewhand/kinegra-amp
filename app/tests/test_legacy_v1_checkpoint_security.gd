@@ -51,6 +51,14 @@ func run():
     check(write_json(s.checkpoint_path,v1),"valid_v1_written")
     s._restore_checkpoint()
     check(s.entries.size()==2 and s.outcomes==["","failed"] and s.has_pending(),"valid_v1_pending_restored")
+    var digest="c".repeat(64)
+    app.offline_music.user_library.slots=[{"sha256":digest,"deleted":false}]
+    s.saved_queue_path="user://isolated_saved_queue.cfg"
+    s.outcomes=[digest,""]
+    check(s._save_checkpoint(),"v1_progress_rewritten")
+    s._restore_checkpoint()
+    check(s.saved_indices==[4] and s.has_pending(),"restored_completed_order")
+    check(s.discard() and s.queue_store.read(s.saved_queue_path).items==[4],"discard_keeps_restored_order")
     print("LEGACY_V1_SECURITY_CHECKS=",checks," FAILURES=",failures)
     s.free()
     app.offline_music.free()

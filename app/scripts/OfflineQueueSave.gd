@@ -42,6 +42,7 @@ var segment_start=0
 var segment_end=0
 var retry_timer=null
 var retries=0
+var retry_failed_after_pending=false
 var checkpoint_path="user://offline_queue_copy_v1.json"
 var queue_policy=preload("res://scripts/MAQueuePolicy.gd").new()
 var hash_thread=null
@@ -180,6 +181,10 @@ func has_pending():
 
 func discard():
     if active or hash_thread!=null or not has_pending():return false
+    _sync_saved_queue()
+    if not queue_store.write(saved_queue_path,saved_indices):
+        _status("Could not save the completed queue. Try again.")
+        return false
     if Directory.new().remove(checkpoint_path)!=OK:
         _status("Could not discard the pending copy. Try again.")
         return false
@@ -237,9 +242,10 @@ func begin(limit=MAX_TRACKS):
     active=true
     retries=0;position=0;offset=0
     requested_tracks=limit;source_count=0
+    retry_failed_after_pending=false
     if resuming:
-        for i in range(outcomes.size()):
-            if outcomes[i]=="failed":outcomes[i]=""
+        retry_failed_after_pending=not download_hash.empty() and "" in outcomes
+        if not retry_failed_after_pending:_retry_failed_rows()
         state="copying"
         _sync_saved_queue()
         _next()
@@ -361,9 +367,19 @@ func _retry(next_phase):
     _status("Retrying %s (%d/%d)…" % ["track %d of %d" % [position+1,entries.size()] if state=="copying" else "the queue",retries,MAX_RETRIES])
     retry_timer.start(pow(2,retries-1))
 
+func _retry_failed_rows():
+    for i in range(outcomes.size()):
+        if outcomes[i]=="failed":outcomes[i]=""
+
 func _next():
     if not active:return
     while position<outcomes.size() and outcomes[position]!="":position+=1
+    if position>=entries.size() and retry_failed_after_pending:
+        retry_failed_after_pending=false
+        _retry_failed_rows()
+        _sync_saved_queue()
+        position=0
+        while position<outcomes.size() and outcomes[position]!="":position+=1
     if position>=entries.size():
         var result="complete" if failed==0 and copied>0 else ("partial" if copied>0 else "error")
         var summary="Saved %d queue entries; %d unsupported; %d failed." % [copied,skipped,failed]
