@@ -1,6 +1,6 @@
 {
   "application": "Kinegra Amp",
-  "code": 100,
+  "code": 101,
   "files": {
     ".gitattributes": {
       "mode": "100644",
@@ -416,7 +416,7 @@
     },
     "app/export_presets.cfg": {
       "mode": "100644",
-      "sha256": "1ec8ac6a912a1224cd7e94cb5f42f098b35c570957725bc51f04243b7e8c7901"
+      "sha256": "5fde4b2f912a0f98ee41b7d6eefced73608d8e33f51f523774ee42c634478dff"
     },
     "app/native/TegraCodec.gdnlib": {
       "mode": "100644",
@@ -548,7 +548,7 @@
     },
     "app/scripts/Main.gd": {
       "mode": "100644",
-      "sha256": "c069fb7ed2ee94986f50b53b17370128ff73976694df6f4d7cc6c8c57e4687c5"
+      "sha256": "30a6e3fce9c84e62ea8298fcd6ccf24beb5964f83d025e6aa95c349fa3419240"
     },
     "app/scripts/ModalFocus.gd": {
       "mode": "100644",
@@ -556,7 +556,7 @@
     },
     "app/scripts/MusicFirstUI.gd": {
       "mode": "100644",
-      "sha256": "476938bf53d8656d90fbe96e410f70197d0bd82c8138f22a0cc7bb69455273e6"
+      "sha256": "eec6a7283ea3f76a905f898dc1df4ba470d3c4f3bfc79f375b8f6714c6c92f80"
     },
     "app/scripts/MusicUiMemory.gd": {
       "mode": "100644",
@@ -684,7 +684,7 @@
     },
     "app/scripts/VolumeStore.gd": {
       "mode": "100644",
-      "sha256": "3c180df4d21022c2045006e3a518ee102a4605581648afafb1bca68a8a7c72eb"
+      "sha256": "fc3f57e1589a1833f5c19b084e93b2e241fbb6bf222489f00d16e413d5093f52"
     },
     "app/scripts/WavHeader.gd": {
       "mode": "100644",
@@ -964,7 +964,7 @@
     },
     "app/tests/test_main_ram_session_boundary.gd": {
       "mode": "100644",
-      "sha256": "b3e8488cad6ed52963b510f9bf5e79c57f866de4355cc9cd587733037da331e6"
+      "sha256": "b9dda13630880aa1dcd7bddd57808e0d108d54c8c994f22c4366f0fe612d2329"
     },
     "app/tests/test_methexis_consolidation.gd": {
       "mode": "100644",
@@ -1164,7 +1164,7 @@
     },
     "app/tests/test_settings_control_reachability.gd": {
       "mode": "100644",
-      "sha256": "626b9f50f9dca6db583eb38d5eceb6ed251a2f44d318195d70014c2f60068c72"
+      "sha256": "5e8e299c96fd8f826cdffd1fb21bc80ac98341bc9dcfaf790ed1c70da39b6b91"
     },
     "app/tests/test_setup_ui.gd": {
       "mode": "100644",
@@ -1237,6 +1237,10 @@
     "app/tests/test_volume_persistence.gd": {
       "mode": "100644",
       "sha256": "e413c5e715a5bd5c02b8e7eb1d61b13c8d554fd6afe3dc0276c898992ffec799"
+    },
+    "app/tests/test_volume_recovery.gd": {
+      "mode": "100644",
+      "sha256": "928208a36980c59ad0026d5d3cadba8d86c03840776d8954aee4a1e677bdeac1"
     },
     "app/tests/test_wav.gd": {
       "mode": "100644",
@@ -1340,7 +1344,7 @@
     },
     "docs/VALIDATION.md": {
       "mode": "100644",
-      "sha256": "c3992de6020d8fb39b2e1a35a0aa5dc4f7509195e997bc479e4b9f3ed8228e6e"
+      "sha256": "a210d984be305da030459d7b944a0cbc1de58330961f62d8bfa745d926d46da9"
     },
     "docs/WEB-REMOTE.md": {
       "mode": "100644",
@@ -2075,5 +2079,5 @@
   "schema": 1,
   "scope": "Current Kinegra Amp source, build tools and regression tests. Generated outputs, personal media, credentials and signing material are excluded.",
   "version": "1.0.19",
-  "version_code": 100
+  "version_code": 101
 }

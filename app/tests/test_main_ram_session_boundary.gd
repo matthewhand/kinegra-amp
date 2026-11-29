@@ -30,6 +30,9 @@ class LocalSource:
     extends Reference
     var active=true
     var stops=0
+    var suspends=0
+    func suspend_for_background():suspends+=1
+    func is_android_playback():return false
     func stop():
         stops+=1
         active=false
@@ -126,6 +129,7 @@ func run():
     session=seed_session(app);app.analysis_owner=session.facade.sink
     app._notification(MainLoop.NOTIFICATION_APP_PAUSED)
     app.ma_panel._notification(MainLoop.NOTIFICATION_APP_PAUSED)
+    check(offline.suspends==1,"root_pause_reaches_offline_background_interface_without_aborting")
     check(session.facade.stops==1 and app.sendspin_facade==null and app._library_session_token=="synthetic-bound-owner-token" and app._library_credential(false)=="synthetic-bound-owner-token" and not app.ma_panel.library_disconnected,"app_pause_stops_own_sdk_but_keeps_authorized_ram_for_explicit_return")
     app._notification(MainLoop.NOTIFICATION_APP_RESUMED)
     check(app.sendspin_facade==null and app._library_session_token=="synthetic-bound-owner-token","app_resume_does_not_autoplay_retained_session")

@@ -724,7 +724,7 @@ func _ready():
 func sync_app_volume():
     if volume_tag==null or app==null:return
     volume_tag.raise()
-    volume_tag.visible=app.app_volume_percent<100
+    volume_tag.visible=app.app_volume_percent<100 or not app.volume_save_ok
     volume_tag.text="APP VOLUME: %d%%%s" % [app.app_volume_percent," / NOT SAVED" if not app.volume_save_ok else ""]
 
 func _enter_fullscreen():
