@@ -14,7 +14,9 @@ func run():
         icons=icons and button.icon!=null and button.icon.get_width()==28
     check(icons,"all_core_actions_have_icons")
     check(ui.tv_pause_button.visible and ui.tv_pause_button.disabled,"dedicated_pause_starts_inactive")
+    ui.set_playback_context("offline")
     ui._sync_transport();var ready=ui.play_button.get_stylebox("normal").bg_color
+    check(app.offline_music.cue_track(0) and not app.offline_music.is_playing(),"generated_track_cued_without_playback")
     ui._toggle();yield(create_timer(.2),"timeout");ui._sync_transport()
     check(app.offline_music.is_playing() and ui.play_button.text=="PLAY" and ui.play_button.get_stylebox("normal").bg_color!=ready,"playing_has_distinct_colour_and_stable_label")
     ui._toggle();check(app.offline_music.is_playing(),"play_is_idempotent_while_playing")

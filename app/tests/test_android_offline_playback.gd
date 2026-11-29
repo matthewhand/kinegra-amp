@@ -53,17 +53,21 @@ func _run():
     if queued.size() != 2:
         quit(1)
         return
+    check(player.queue_remove(1) and native.plan.queue.size()==2,"startup_edit_waits_for_service")
     native.snapshot={"token":token,"source":"local","state":"playing","track":4,
         "position_ms":23000,"duration_ms":60000}
     player._refresh_native()
+    check(native.plan.queue==[queued[0]],"startup_edit_sent_when_service_ready")
+    check(player.queue_track(5) and player.queue_track(5),"more_duplicate_occurrences_queued")
+    var terminal_occurrence=native.plan.queue[1][0]
     player.suspend_for_background()
     check(player.is_playing() and native.commands.empty(),"UI suspension leaves native player alone")
     native.snapshot.track=5
     native.snapshot.consumed=[queued[0][0]]
     player._refresh_native()
-    check(player.track_index==5 and player.upcoming_queue==[5],"return commits just one occurrence")
+    check(player.track_index==5 and player.upcoming_queue==[5,5],"return commits just one occurrence")
     player._refresh_native()
-    check(player.upcoming_queue==[5],"repeated snapshot does not consume a second occurrence")
+    check(player.upcoming_queue==[5,5],"repeated snapshot does not consume a second occurrence")
     native.snapshot.state="paused"
     native.snapshot.position_ms=24000
     player._refresh_native()
@@ -73,6 +77,10 @@ func _run():
         "seek works while paused without resuming")
     player.stop()
     check(native.commands.back()==["stop",0] and not player.is_android_playback(),"explicit stop releases owner")
+    native.snapshot.state="stopped"
+    native.snapshot.consumed.append(terminal_occurrence)
+    player._refresh_stopping_native()
+    check(player.upcoming_queue==[5] and player._stopping_native_token==0,"terminal stop commits only the played duplicate")
     player.queue_free()
     if failures==0: print("ANDROID_OFFLINE_PLAYBACK_PASS")
     quit(int(failures>0))
