@@ -1,6 +1,6 @@
 {
   "application": "Kinegra Amp",
-  "code": 101,
+  "code": 102,
   "files": {
     ".gitattributes": {
       "mode": "100644",
@@ -416,7 +416,7 @@
     },
     "app/export_presets.cfg": {
       "mode": "100644",
-      "sha256": "5fde4b2f912a0f98ee41b7d6eefced73608d8e33f51f523774ee42c634478dff"
+      "sha256": "1735952591c52ca0058f62f81bf8f80c2900ee4a7acb276a3ed322d52786adec"
     },
     "app/native/TegraCodec.gdnlib": {
       "mode": "100644",
@@ -428,7 +428,7 @@
     },
     "app/project.godot": {
       "mode": "100644",
-      "sha256": "087e00a0a5a7fcdc3fb4d6ab0871ff43d66153ffe2d28ed05ca4577df4b76e94"
+      "sha256": "2ba413966f0318284b7ae1470a5e5adf98272c6024882928bc05e556220a56f2"
     },
     "app/scripts/AdaptiveVisuals.gd": {
       "mode": "100644",
@@ -556,7 +556,7 @@
     },
     "app/scripts/MusicFirstUI.gd": {
       "mode": "100644",
-      "sha256": "eec6a7283ea3f76a905f898dc1df4ba470d3c4f3bfc79f375b8f6714c6c92f80"
+      "sha256": "278c31bfb89e5897a0147826132fe8a70a5a614d474b4a69ecf60025ad5cd933"
     },
     "app/scripts/MusicUiMemory.gd": {
       "mode": "100644",
@@ -588,7 +588,7 @@
     },
     "app/scripts/OfflineQueueSave.gd": {
       "mode": "100644",
-      "sha256": "5c66b224c113aed0d0e7745e236819b18b12714ac55897ec17b6641e6305d00a"
+      "sha256": "8c9cca250e0cecdb70be0af5f3f9540da9cabfc3dbe111d0e545c009f276b668"
     },
     "app/scripts/OriginalHorizon.gd": {
       "mode": "100644",
@@ -1036,7 +1036,7 @@
     },
     "app/tests/test_offline_queue_save.gd": {
       "mode": "100644",
-      "sha256": "63344bf4e0606332fe05a01d1685207598c33b551ed36f2c9ec82eb884cd94f6"
+      "sha256": "e591e19f46e2b49501e31fc60b3839b4e413819c2eb822be56eba1a42cb3e8d4"
     },
     "app/tests/test_offline_seek.gd": {
       "mode": "100644",
@@ -1316,7 +1316,7 @@
     },
     "docs/OFFLINE-COPYING.md": {
       "mode": "100644",
-      "sha256": "daec05906eef96f58f40dff7f59780bf6fe0c2a15d80e662299bfb1f5f40b518"
+      "sha256": "85278f7af1307030aee677262981141e3281b874f03553134fe3d087785402c1"
     },
     "docs/OFFLINE-LIBRARY.md": {
       "mode": "100644",
@@ -2064,7 +2064,7 @@
     },
     "tools/test_offline_save.py": {
       "mode": "100644",
-      "sha256": "cd49a1ca7873b3ce64ce955878555e8f7286b07c45edd71f4ea7ee25dcccee25"
+      "sha256": "f294eb681195a2648c049e904e18a7c40f669d5fcddea25451e229a085813d9b"
     },
     "tools/test_preview_import_completion.py": {
       "mode": "100644",
@@ -2078,6 +2078,6 @@
   "project": "Kinegra Amp",
   "schema": 1,
   "scope": "Current Kinegra Amp source, build tools and regression tests. Generated outputs, personal media, credentials and signing material are excluded.",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "version_code": 101
 }

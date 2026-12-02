@@ -7,6 +7,15 @@ const SEGMENT_BYTES=1048576
 const MAX_SNAPSHOT_BYTES=25165824
 const MAX_PROGRESS_BYTES=2097152
 const MAX_RETRIES=2
+# Persist only these local reason codes. Replies can contain private paths or URLs.
+const FAILURE_MESSAGES={
+    "track":"Music Assistant could not retrieve this track.",
+    "prepare":"The file source could not prepare this track.",
+    "missing":"The file source could not find this track.",
+    "download":"The file transfer did not finish.",
+    "range":"The source returned an incomplete or unexpected file range.",
+    "verify":"The downloaded file failed verification."
+}
 var app=null
 var state="idle"
 var message=""
@@ -35,6 +44,7 @@ var position=0
 var phase=""
 var prepared={}
 var outcomes=[]
+var failure_reasons={}
 var checkpoint_binding=""
 var checkpoint_id=""
 var download_hash=""
@@ -103,8 +113,8 @@ func _length(path):
 
 func _save_checkpoint():
     if checkpoint_id.empty():
-        return _write_checkpoint_file(checkpoint_path,{"version":1,"binding":checkpoint_binding,"entries":entries,"outcomes":outcomes,"download_hash":download_hash},MAX_SNAPSHOT_BYTES)
-    return _write_checkpoint_file(checkpoint_path+".progress",{"id":checkpoint_id,"outcomes":outcomes,"download_hash":download_hash},MAX_PROGRESS_BYTES)
+        return _write_checkpoint_file(checkpoint_path,{"version":1,"binding":checkpoint_binding,"entries":entries,"outcomes":outcomes,"failure_reasons":failure_reasons,"download_hash":download_hash},MAX_SNAPSHOT_BYTES)
+    return _write_checkpoint_file(checkpoint_path+".progress",{"id":checkpoint_id,"outcomes":outcomes,"failure_reasons":failure_reasons,"download_hash":download_hash},MAX_PROGRESS_BYTES)
 
 func _write_checkpoint_file(path,value,limit):
     var encoded=to_json(value)
@@ -169,6 +179,13 @@ func _restore_checkpoint():
     if not valid:return
     entries=rows
     outcomes=results
+    failure_reasons={}
+    var codes=progress.get("failure_reasons",{})
+    if typeof(codes)==TYPE_DICTIONARY:
+        for index in range(outcomes.size()):
+            var code=codes.get(str(index))
+            if outcomes[index]=="failed" and typeof(code)==TYPE_STRING and FAILURE_MESSAGES.has(code):
+                failure_reasons[str(index)]=code
     checkpoint_binding=value.binding
     checkpoint_id=saved_id
     download_hash=digest
@@ -191,6 +208,7 @@ func discard():
     _remove_part()
     Directory.new().remove(checkpoint_path+".progress")
     checkpoint_binding="";checkpoint_id="";download_hash="";outcomes.clear();entries.clear()
+    failure_reasons.clear()
     state="idle"
     _status("Pending copy discarded. Completed files remain in Offline Library.")
     return true
@@ -204,7 +222,14 @@ func _owner_current():
     var status=session.client.status()
     return typeof(status)==TYPE_DICTIONARY and status.get("paired")==true and status.get("client_id")==client_id
 
-func begin(limit=MAX_TRACKS):
+func failure_reason(index):
+    return FAILURE_MESSAGES.get(failure_reasons.get(str(index),""),"The earlier copy did not finish.")
+
+func can_retry_track(index):
+    return typeof(index)==TYPE_INT and index>=0 and index<outcomes.size() and outcomes[index]=="failed" and not active and hash_thread==null and not "" in outcomes and download_hash.empty()
+
+func begin(limit=MAX_TRACKS,retry_index=-1):
+    if retry_index!=-1 and not can_retry_track(retry_index):return false
     if active or hash_thread!=null or typeof(limit)!=TYPE_INT or limit<1 or limit>MAX_TRACKS:return false
     if app==null or app.offline_music==null or app.offline_music.user_library.blocked:return false
     var config=ConfigFile.new()
@@ -244,8 +269,13 @@ func begin(limit=MAX_TRACKS):
     requested_tracks=limit;source_count=0
     retry_failed_after_pending=false
     if resuming:
-        retry_failed_after_pending=not download_hash.empty() and "" in outcomes
-        if not retry_failed_after_pending:_retry_failed_rows()
+        if retry_index>=0:
+            # Only this row becomes pending. Normal resume recovers its partial file after a restart.
+            outcomes[retry_index]=""
+            position=retry_index
+        else:
+            retry_failed_after_pending=not download_hash.empty() and "" in outcomes
+            if not retry_failed_after_pending:_retry_failed_rows()
         state="copying"
         _sync_saved_queue()
         _next()
@@ -341,6 +371,7 @@ func _page(value):
     entries=capture_rows.duplicate()
     capture_rows.clear()
     outcomes=[]
+    failure_reasons.clear()
     for row in entries:outcomes.append("skipped" if row.media.empty() else "")
     checkpoint_id=next_id
     checkpoint_binding=next_binding
@@ -356,10 +387,10 @@ func _catalog_state(value,_detail):
     elif value in ["auth_expired","permission_denied","unsafe_route","invalid_request"]:
         _finish("paused","Offline copy paused. Check Music Assistant library access and its queue.")
 
-func _retry(next_phase):
+func _retry(next_phase,reason=""):
     if not active or phase.empty() or not retry_timer.is_stopped():return
     if retries>=MAX_RETRIES:
-        if state=="copying":_complete_track("failed")
+        if state=="copying":_complete_track("failed",next_phase if reason.empty() else reason)
         else:_finish("error","Could not read the Music Assistant queue. Try saving again.")
         return
     retries+=1
@@ -430,10 +461,10 @@ func _response(result,code,headers,body,owner):
         _finish("paused","File-source access denied. Check the key and allowed client address.")
         return
     if phase=="download" and code in [404,416]:
-        _retry("prepare")
+        _retry("prepare","download")
         return
     if result!=HTTPRequest.RESULT_SUCCESS or not code in [200,206]:
-        _retry(phase)
+        _retry(phase,"missing" if phase=="prepare" and code==404 else phase)
         return
     if phase=="prepare":
         if code!=200:_retry("prepare")
@@ -495,7 +526,7 @@ func _receive_segment(code,headers):
     if code==200:
         # Older helpers return the whole file. Replace the prefix, never append.
         if bytes!=prepared.bytes or Directory.new().rename(chunk,path)!=OK:
-            _retry("download")
+            _retry("download","range")
             return
     else:
         var expected="content-range: bytes %d-%d/%d" % [segment_start,segment_end,prepared.bytes]
@@ -503,11 +534,11 @@ func _receive_segment(code,headers):
         for header in headers:
             if header.strip_edges().to_lower().begins_with("content-range:"):
                 if header.strip_edges().to_lower()!=expected:
-                    _retry("download")
+                    _retry("download","range")
                     return
                 matches+=1
         if matches!=1 or bytes!=segment_end-segment_start+1 or _length(path)!=segment_start:
-            _retry("download")
+            _retry("download","range")
             return
         var source=File.new()
         var target=File.new()
@@ -551,7 +582,7 @@ func _process(_delta):
         if not _remove_part():
             _finish("paused","Could not clear a failed download.")
             return
-        _retry("prepare")
+        _retry("prepare","verify")
         return
     var music=app.offline_music
     var store=music.user_library
@@ -611,13 +642,17 @@ func _sync_saved_queue():
                     saved_positions.append(row)
                     saved_indices.append(indices[result])
 
-func _complete_track(outcome):
+func _complete_track(outcome,reason=""):
     if not _remove_part():
         _finish("paused","Could not clear the partial file. Check offline storage.")
         return
     phase=""
     download_hash=""
     outcomes[position]=outcome
+    if outcome=="failed" and FAILURE_MESSAGES.has(reason):
+        failure_reasons[str(position)]=reason
+    else:
+        failure_reasons.erase(str(position))
     if not _save_checkpoint():
         outcomes[position]=""
         _finish("paused","Could not save queue progress. Resume saving to retry.")
