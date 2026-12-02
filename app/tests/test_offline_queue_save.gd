@@ -185,6 +185,10 @@ func run():
         check(saver.failed==1 and saver.saved_positions==[0,2,3,4] and saver.failure_reasons.keys()==["1"],"selected_retry_leaves_other_failure_untouched")
         ui.queue_failures_button.emit_signal("pressed")
         check(ui.copy_failures_list.get_item_text(0)=="2. Fictional 1","remaining_failure_identified")
+        ui._close_queue()
+        check(not ui.copy_failures_dialog.visible,"leaving_queue_also_closes_its_failure_details")
+        ui._open_queue()
+        ui.queue_failures_button.emit_signal("pressed")
         ui.copy_failures_list.emit_signal("item_activated",0)
         deadline=OS.get_ticks_msec()+15000
         while saver.active and OS.get_ticks_msec()<deadline:yield(create_timer(.025),"timeout")

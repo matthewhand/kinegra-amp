@@ -556,7 +556,7 @@
     },
     "app/scripts/MusicFirstUI.gd": {
       "mode": "100644",
-      "sha256": "278c31bfb89e5897a0147826132fe8a70a5a614d474b4a69ecf60025ad5cd933"
+      "sha256": "3def0dc914218faeef42578d93d527e936833e7bb281e98baa59575939260200"
     },
     "app/scripts/MusicUiMemory.gd": {
       "mode": "100644",
@@ -1036,7 +1036,7 @@
     },
     "app/tests/test_offline_queue_save.gd": {
       "mode": "100644",
-      "sha256": "e591e19f46e2b49501e31fc60b3839b4e413819c2eb822be56eba1a42cb3e8d4"
+      "sha256": "7557ac0566503b7de04256231c7a3d44fb7f6a512056267d9f6d1c330a1a8412"
     },
     "app/tests/test_offline_seek.gd": {
       "mode": "100644",

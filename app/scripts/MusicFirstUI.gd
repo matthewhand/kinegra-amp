@@ -1083,6 +1083,7 @@ func _close_queue():
     tv_clear_session=null
     tv_clear_client=""
     if tv_clear_dialog!=null:tv_clear_dialog.hide()
+    if copy_failures_dialog!=null:copy_failures_dialog.hide()
     queue_drawer.hide()
     queue_view="tv" if _tv_mode() else "local"
     tv_queue_items.clear()
