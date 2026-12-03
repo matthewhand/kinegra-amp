@@ -42,6 +42,16 @@ var _advance_on_natural_finish = false
 var _pending_play_until_ms = 0
 # Reserve a queued item until the backend confirms audio actually started.
 var _pending_queue_index = -1
+var crossfade_store = preload("res://scripts/CrossfadeStore.gd").new()
+var crossfade_policy = preload("res://scripts/CrossfadePolicy.gd").new()
+var crossfade_path = "user://methexis_crossfade.cfg"
+var crossfade_seconds = 0
+var crossfade_save_ok = true
+var _fade_base_db = -9.0
+var _fade_active = false
+var _fade_suppressed = false
+var _boundary_in = false
+const BASE_VOLUME_DB = -9.0
 var playlists = preload("res://scripts/LocalPlaylists.gd").new()
 var playlist_store = preload("res://scripts/PlaylistStore.gd").new()
 var playlist_path = "user://methexis_omega_playlists.cfg"
@@ -112,11 +122,87 @@ func _ready():
     player = AudioStreamPlayer.new()
     player.name = "OfflineMusicPlayer"
     player.bus = "Milkdrop"
-    player.volume_db = -9.0
+    player.volume_db = BASE_VOLUME_DB
+    _fade_base_db = BASE_VOLUME_DB
     add_child(player)
     player.connect("finished", self, "_on_finished")
+    restore_crossfade()
     # No autoplay. Importing or selecting music never starts it.
     _load_track()
+
+# Bounded local-only crossfade preference. Corrupt files stay untouched.
+func restore_crossfade():
+    if OS.get_environment("METHEXIS_SOURCE_TEST") == "1" and crossfade_path == "user://methexis_crossfade.cfg":
+        return true
+    var result = crossfade_store.read(crossfade_path)
+    crossfade_save_ok = result.ok
+    crossfade_seconds = int(result.seconds) if result.ok else 0
+    return result.ok
+
+func set_crossfade(seconds):
+    if not crossfade_policy.valid_seconds(seconds):
+        return false
+    if OS.get_environment("METHEXIS_SOURCE_TEST") == "1" and crossfade_path == "user://methexis_crossfade.cfg":
+        crossfade_seconds = int(seconds)
+        return true
+    if not crossfade_save_ok or not crossfade_store.write(crossfade_path, int(seconds)):
+        crossfade_save_ok = false
+        return false
+    crossfade_seconds = int(seconds)
+    return true
+
+func cycle_crossfade():
+    return set_crossfade(crossfade_policy.next_option(crossfade_seconds))
+
+func _next_fade_index():
+    for index in upcoming_queue:
+        if available(index):
+            return index
+    return playlists.step_track(track_index, 1, true)
+
+# Combined gain for the local player at a position. Last tracks and manual
+# seeks stay at unity; equal-power fade-in/out applies at audible boundaries.
+func crossfade_gain(position, duration, has_next):
+    var span = crossfade_seconds
+    if not crossfade_policy.valid_seconds(span) or int(span) <= 0:
+        return 1.0
+    if not has_next or _fade_suppressed:
+        return 1.0
+    var seconds = float(span)
+    if not typeof(duration) in [TYPE_INT, TYPE_REAL] or is_nan(float(duration)) or duration < seconds * 2.0:
+        return 1.0
+    var fading_out = float(position) + seconds >= float(duration)
+    return crossfade_policy.boundary_gain(float(position), seconds, float(duration), fading_out)
+
+func _apply_local_fade():
+    if player == null or player.stream == null or not player.playing or player.stream_paused:
+        return
+    var seconds = float(crossfade_seconds)
+    var duration = duration_seconds()
+    var position = progress_seconds()
+    var gain = 1.0
+    if seconds > 0.0 and not _fade_suppressed and duration >= seconds * 2.0:
+        # Fade in only when the previous local track actually ended; an
+        # explicit Play after Stop starts at full level.
+        if _boundary_in:
+            if position < seconds:
+                gain = crossfade_policy.boundary_gain(position, seconds, duration, false)
+            else:
+                _boundary_in = false
+        if not _boundary_in:
+            var next = _next_fade_index()
+            var has_next = next >= 0 and not _uses_android_file(next) and get_duration(next) >= seconds * 2
+            if has_next and position + seconds >= duration:
+                gain = crossfade_policy.boundary_gain(position, seconds, duration, true)
+    if gain >= 0.999:
+        if _fade_active:
+            player.volume_db = _fade_base_db
+            _fade_active = false
+        return
+    if not _fade_active:
+        _fade_base_db = player.volume_db
+        _fade_active = true
+    player.volume_db = clamp(_fade_base_db + linear2db(max(gain, 0.0001)), -80.0, 0.0)
 
 func _load_track():
     if player == null:
@@ -124,6 +210,10 @@ func _load_track():
     _advance_on_natural_finish = false
     _pending_play_until_ms = 0
     _pending_queue_index = -1
+    if _fade_active:
+        player.volume_db = _fade_base_db
+    _fade_suppressed = false
+    _fade_active = false
     # Imported Ogg resources loop by default. Never mutate the shared asset.
     # Completion and shuffle/repeat are controlled by this player instead.
     player.stream = null
@@ -405,6 +495,7 @@ func _process(delta):
             _native_poll = 0.2
             _refresh_native()
         return
+    _apply_local_fade()
     if _pending_play_until_ms == 0:
         return
     if is_playing():
@@ -447,6 +538,7 @@ func stop():
     _advance_on_natural_finish = false
     _pending_play_until_ms = 0
     _pending_queue_index = -1
+    _boundary_in = false
     if player == null:
         return
     player.stop()
@@ -708,10 +800,12 @@ func _on_finished():
     if not _advance_on_natural_finish or player == null or player.playing:
         return
     _advance_on_natural_finish = false
+    _boundary_in = true
     if _play_queued()!=0:
         return
     var upcoming = playlists.step_track(track_index, 1, true)
     if upcoming < 0:
+        _boundary_in = false
         stop()
         return
     select_track(upcoming)
@@ -748,4 +842,9 @@ func seek_relative(offset_seconds):
     var target = clamp(progress_seconds() + delta, 0.0, duration - 0.5)
     player.seek(target)
     player.stream_paused = was_paused
+    # A manual seek must not be dressed up as a natural track boundary.
+    _fade_suppressed = true
+    if _fade_active:
+        player.volume_db = _fade_base_db
+        _fade_active = false
     return player.playing and player.stream_paused == was_paused
