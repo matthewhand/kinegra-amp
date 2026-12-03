@@ -12,6 +12,8 @@ python3 -m unittest discover -s packaging
 
 Local-library regressions cover bounded ID3v2.3/2.4, ID3v1 and Vorbis-comment parsing (including UTF-16, lying frame lengths, truncated tags and oversized covers), catalog v1→v2 migration, cover-blob caching and missing-blob recovery, tagged/untagged rows, and the offline copy helper keeping MP3/Ogg tags byte-identical.
 
+Sleep-timer regressions use an injected millisecond clock instead of waiting: option bounds, replacement, cancel, single expiry and reversed-clock clamping. Host layout checks cover the stage control and its remaining-time label in normal and large text at portrait, standard and ultrawide sizes; because synthetic D-pad key events are not delivered by the unfocused host window, activation is exercised through the focused control's pressed signal, and physical remote input remains a device check.
+
 App-volume regressions distinguish a missing first-run setting from an unreadable one: missing uses full app level; unreadable starts Amp muted, warns immediately and remains unchanged until explicit repair. Repair preserves the damaged record, saves the selected level and restores focus to the slider. These checks never change the system audio bus. Settings reachability covers normal/large text across portrait, standard and ultrawide host layouts, including D-pad movement between gesture controls.
 
 The Android builder verifies pinned source/dependency inputs, package/version, release settings, licences, native hashes and 16 KiB alignment. Signing is separate. Published binaries and source archives are bound to their release tag; later main-branch changes are not a replacement for those files.

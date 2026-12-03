@@ -27,6 +27,7 @@ var app_volume_label=null
 var app_volume_repair_button=null
 var app_volume_recovery_notice=null
 var volume_store=preload("res://scripts/VolumeStore.gd").new()
+var sleep_timer=preload("res://scripts/SleepTimer.gd").new()
 var volume_timer=null
 var volume_dirty=false
 var volume_save_ok=true
@@ -1128,6 +1129,35 @@ func _previous_offline():
 		live_audio = offline_music.is_playing()
 		demo = false
 
+# Session-only sleep timer: the stage keeps its visuals, playback stops.
+func cycle_sleep_timer():
+	var current=sleep_timer.minutes
+	var next=0
+	for i in range(sleep_timer.OPTIONS.size()):
+		if sleep_timer.OPTIONS[i]==current:
+			next=sleep_timer.OPTIONS[(i+1)%sleep_timer.OPTIONS.size()]
+			break
+	if not sleep_timer.select(next,OS.get_ticks_msec()):return "TIMER: OFF"
+	if music_ui!=null:music_ui.sync_sleep_timer()
+	return sleep_timer.label(OS.get_ticks_msec())
+
+func _sleep_timer_tick(now_ms):
+	if sleep_timer.active() and sleep_timer.step(now_ms):
+		_on_sleep_timer_expired()
+
+func cancel_sleep_timer():
+	sleep_timer.cancel()
+	if music_ui!=null:music_ui.sync_sleep_timer()
+
+func _on_sleep_timer_expired():
+	# The remote player is stopped through the same bounded command as STOP;
+	# local sources stop through the existing ownership-aware path.
+	if music_ui!=null and music_ui._tv_mode():_sendspin_command("stop")
+	_stop_all_music()
+	if music_ui!=null:
+		music_ui.show_stage()
+		music_ui.show_sleep_expired()
+
 func _stop_all_music():
 	if offline_music != null:
 		offline_music.stop()
@@ -1209,6 +1239,7 @@ func _toggle_offline_shuffle():
 	return offline_music.toggle_shuffle() if offline_music != null else false
 
 func _process(delta):
+	_sleep_timer_tick(OS.get_ticks_msec())
 	_continue_queue_resume()
 	if tv_audio_requested and _tv_audio_ready():
 		tv_audio_requested=false

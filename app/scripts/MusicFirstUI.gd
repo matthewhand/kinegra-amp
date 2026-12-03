@@ -100,6 +100,10 @@ var tv_clear_client=""
 var tv_queue_preview_status = ""
 var queue_up_button = null
 var queue_down_button = null
+var sleep_button = null
+var sleep_label = null
+var sleep_notice = null
+var sleep_notice_ok = null
 var queue_remove_button = null
 var queue_clear_button = null
 var offline_button = null
@@ -360,6 +364,11 @@ func _ready():
     tv_queue_label = _text(title_col, "", 15, MUTED)
     tv_queue_label.clip_text=true
     tv_queue_label.hide()
+    # Countdown lives in the status area and never takes focus from playback.
+    sleep_label = _text(title_col, "", 15, WARM)
+    sleep_label.name = "SleepTimerRemaining"
+    sleep_label.focus_mode = Control.FOCUS_NONE
+    sleep_label.hide()
     status_label = _text(now_row, "READY  •  SILENT UNTIL PLAY", 17, MUTED)
     var controls = GridContainer.new()
     transport_grid=controls
@@ -381,7 +390,7 @@ func _ready():
     # Second row: local-only collection/preset controls. Nothing contacts MA.
     var options = GridContainer.new()
     options_grid=options
-    options.columns=8
+    options.columns=9
     options.add_constant_override("hseparation", 10)
     options.add_constant_override("vseparation", 8)
     stack.add_child(options)
@@ -390,6 +399,8 @@ func _ready():
     repeat_button = _action(options, "REPEAT: ALL", "_cycle_repeat")
     shuffle_button = _action(options, "SHUFFLE: OFF", "_toggle_shuffle")
     preset_button = _action(options, "SCENE: HORIZON", "_cycle_preset")
+    sleep_button = _action(options, "TIMER: OFF", "_cycle_sleep_timer")
+    sleep_button.hint_tooltip = "Stop playback after 0/15/30/45/60/90 minutes. Press to select the next option."
     sensitivity_button = _action(options, "SENS: NORMAL", "_cycle_sensitivity")
     sensitivity_button.hide() # Music reactivity now lives in Settings.
     body_button = _action(options, "WEBCAM: OFF", "_toggle_body")
@@ -398,7 +409,7 @@ func _ready():
     avatar_button = _action(options, "AVATAR: NEON", "_cycle_avatar")
     avatar_button.hide()
     app.pose_visual.connect("status_changed",self,"_body_status")
-    for option in [playlist_button, favorite_button, repeat_button, shuffle_button, preset_button, sensitivity_button, body_button, avatar_button]:
+    for option in [playlist_button, favorite_button, repeat_button, shuffle_button, preset_button, sensitivity_button, body_button, avatar_button, sleep_button]:
         option.rect_min_size.y = 50
 
     var timeline = HBoxContainer.new()
@@ -625,6 +636,17 @@ func _ready():
     tv_clear_dialog.get_ok().text="CLEAR QUEUE"
     root.add_child(tv_clear_dialog)
     tv_clear_dialog.connect("confirmed",self,"_confirm_tv_queue_clear")
+    sleep_notice=PopupPanel.new()
+    sleep_notice.popup_exclusive=true
+    sleep_notice.add_stylebox_override("panel",_box(INK_SOLID,WARM,16))
+    root.add_child(sleep_notice)
+    var sleep_stack=VBoxContainer.new()
+    sleep_stack.add_constant_override("separation",10)
+    sleep_notice.add_child(sleep_stack)
+    _text(sleep_stack,"SLEEP TIMER ENDED",22,WARM)
+    _text(sleep_stack,"Playback is stopped. Your stage and visuals stay as they are.",17,WHITE)
+    sleep_notice_ok=_action(sleep_stack,"DISMISS","_dismiss_sleep_notice")
+    sleep_notice_ok.grab_focus()
     app.offline_music.connect("queue_changed",self,"_refresh_queue")
     app.offline_music.connect("library_changed",self,"_refresh_offline_collection")
 
@@ -1441,7 +1463,7 @@ func _apply_compact_layout():
     now_title.clip_text=true
     source_label.clip_text=true
     status_label.clip_text=true
-    options_grid.columns=(3 if root.rect_size.x<550.0 else 4) if compact_layout else 8
+    options_grid.columns=(3 if root.rect_size.x<550.0 else 4) if compact_layout else 9
     if queue_actions_grid!=null:queue_actions_grid.columns=3 if root.rect_size.x<700.0 else 5
     # Keep the existing timeline from imposing a desktop minimum width on
     # portrait transport controls and their contextual gesture reminders.
@@ -1522,8 +1544,40 @@ func _next():
     else: app._next_offline()
 
 func _stop():
+    # Manual Stop also disarms the sleep timer so it cannot fire later.
+    if app != null: app.cancel_sleep_timer()
     if _tv_mode(): app._sendspin_command("stop")
     else: app._stop_all_music()
+
+func _cycle_sleep_timer():
+    if app == null: return
+    var text = app.cycle_sleep_timer()
+    sleep_button.text = text
+    sleep_button.hint_tooltip = "Sleep timer. Press to choose off / 15 / 30 / 45 / 60 / 90 minutes."
+    sync_sleep_timer()
+
+func sync_sleep_timer():
+    if sleep_button == null or app == null: return
+    var now = OS.get_ticks_msec()
+    var active = app.sleep_timer.active()
+    sleep_button.text = app.sleep_timer.label(now)
+    sleep_button.hint_tooltip = "Sleep timer. Press to choose off / 15 / 30 / 45 / 60 / 90 minutes."
+    sleep_label.text = app.sleep_timer.status(now)
+    if active:
+        sleep_label.show()
+    else:
+        sleep_label.hide()
+
+func show_sleep_expired():
+    if sleep_notice == null: return
+    show_status("SLEEP TIMER ENDED  •  PLAYBACK STOPPED")
+    sleep_notice.popup_centered(Vector2(min(560, root.rect_size.x - 40), 200))
+    sleep_notice_ok.grab_focus()
+
+func _dismiss_sleep_notice():
+    if sleep_notice != null: sleep_notice.hide()
+    # Popup teardown releases its own focus owner on the next frame.
+    if sleep_button != null: sleep_button.call_deferred("grab_focus")
 
 func _cycle_playlist():
     if app == null or app.offline_music == null:
@@ -1639,6 +1693,7 @@ func _process(delta):
         return
     _progress_elapsed = 0.0
     _sync_art_session()
+    sync_sleep_timer()
     if _tv_mode():_refresh_tv_presentation()
     if fullscreen_visual:_update_fullscreen_playback()
     sync_static_art()
@@ -1757,7 +1812,7 @@ func _refresh_tv_presentation():
 
 func _fit_stage_button_labels():
     if _stage_font==null: return
-    for button in [library_button,offline_button,queue_button,fullscreen_button,settings_button,visuals_button,previous_button,play_button,tv_pause_button,next_button,stop_button,playlist_button,favorite_button,repeat_button,shuffle_button,preset_button,sensitivity_button,body_button,avatar_button,rewind_button,forward_button,queue_toggle_button,queue_refresh_button,queue_previous_page,queue_next_page,queue_download_button,queue_failures_button,queue_discard_copy_button,queue_play_saved_button,queue_up_button,queue_down_button,queue_remove_button,queue_clear_button,queue_close_button]:
+    for button in [library_button,offline_button,queue_button,fullscreen_button,settings_button,visuals_button,previous_button,play_button,tv_pause_button,next_button,stop_button,playlist_button,favorite_button,repeat_button,shuffle_button,preset_button,sensitivity_button,body_button,avatar_button,rewind_button,forward_button,queue_toggle_button,queue_refresh_button,queue_previous_page,queue_next_page,queue_download_button,queue_failures_button,queue_discard_copy_button,queue_play_saved_button,queue_up_button,queue_down_button,queue_remove_button,queue_clear_button,queue_close_button,sleep_button,sleep_notice_ok]:
         if button==null or not button.is_visible_in_tree() or button.rect_size.x<=0: continue
         var key=str(button.text)+"|"+str(int(button.rect_size.x))+"|"+str(_stage_font.size)
         if button.has_meta("fitted_label_key") and button.get_meta("fitted_label_key")==key: continue
