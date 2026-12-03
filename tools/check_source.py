@@ -5,7 +5,7 @@ import hashlib,json,re,os,ast,subprocess
 ROOT=Path(__file__).resolve().parents[1]
 manifest=ROOT/'tools/SOURCE-MANIFEST.json'
 record=json.loads(manifest.read_text())
-ignored={'.git','build','releases','.state','.import','.godot','__pycache__'}
+ignored={'.git','.freebuff','build','releases','.state','.import','.godot','__pycache__'}
 actual={p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*') if p.is_file() and not any(x in ignored for x in p.relative_to(ROOT).parts)}
 assert actual==set(record['files'])|{'tools/SOURCE-MANIFEST.json'},'Unexpected or missing source file'
 for name,entry in record['files'].items():

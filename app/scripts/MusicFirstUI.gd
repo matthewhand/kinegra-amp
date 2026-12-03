@@ -879,12 +879,16 @@ func _sync_offline_art():
     _artwork_descriptor={}
     if artwork_controller!=null:artwork_controller.cancel_current()
     var music = app.offline_music
-    var texture = load(TRACK_COVERS[music.track_index]) if music.track_index < TRACK_COVERS.size() and music.available(music.track_index) else load("res://assets/branding/icon_192.png")
+    var extracted = music.cover_texture(music.track_index)
+    var has_cover = extracted != null or (music.track_index < TRACK_COVERS.size() and music.available(music.track_index))
+    var texture = extracted
+    if texture == null:
+        texture = load(TRACK_COVERS[music.track_index]) if music.track_index < TRACK_COVERS.size() and music.available(music.track_index) else load("res://assets/branding/icon_192.png")
     artwork.texture = texture
     if fullscreen_cover!=null:fullscreen_cover.texture=texture
     if fullscreen_art != null: fullscreen_art.texture = texture
-    if fullscreen_art_caption!=null:fullscreen_art_caption.text="COVER" if music.track_index < 4 and music.available(music.track_index) else "BRAND ART"
-    artwork_caption.text = "COVER" if music.track_index < 4 and music.available(music.track_index) else "BRAND ART"
+    if fullscreen_art_caption!=null:fullscreen_art_caption.text="COVER" if has_cover else "BRAND ART"
+    artwork_caption.text = "COVER" if has_cover else "BRAND ART"
     if track_hero != null:
         track_hero.set_track(texture, music.current_title(), "BUNDLED LOCALLY" if music.track_index < 4 else "IMPORTED / ON THIS DEVICE")
 
@@ -985,7 +989,7 @@ func _refresh_offline_collection():
     offline_next_page.disabled = _offline_page+1 >= pages
     offline_list.clear()
     for index in _offline_page_indices:
-        var text = "%s%s" % [music.get_title(index)," [FAV]" if music.playlists.is_favorite(index) else ""]
+        var text = "%s%s" % [music.row_text(index)," [FAV]" if music.playlists.is_favorite(index) else ""]
         offline_list.add_item(text)
         offline_list.set_item_tooltip(offline_list.get_item_count()-1,text)
         if index == _offline_selected: offline_list.select(offline_list.get_item_count()-1)

@@ -10,6 +10,8 @@ python3 -m unittest discover -s packaging
 
 [Host checks](BUILDING.md#host-checks) run selected Godot regressions with generated music/artwork, fictional metadata, isolated state and Dummy audio. They cover library/queue actions, direct Play and pairing/reconnect, buffering/recovery, local imports, offline copying, artwork and layout. Browser and loopback CLI checks cover authentication, origin restrictions, bounded requests and ambiguous responses.
 
+Local-library regressions cover bounded ID3v2.3/2.4, ID3v1 and Vorbis-comment parsing (including UTF-16, lying frame lengths, truncated tags and oversized covers), catalog v1→v2 migration, cover-blob caching and missing-blob recovery, tagged/untagged rows, and the offline copy helper keeping MP3/Ogg tags byte-identical.
+
 App-volume regressions distinguish a missing first-run setting from an unreadable one: missing uses full app level; unreadable starts Amp muted, warns immediately and remains unchanged until explicit repair. Repair preserves the damaged record, saves the selected level and restores focus to the slider. These checks never change the system audio bus. Settings reachability covers normal/large text across portrait, standard and ultrawide host layouts, including D-pad movement between gesture controls.
 
 The Android builder verifies pinned source/dependency inputs, package/version, release settings, licences, native hashes and 16 KiB alignment. Signing is separate. Published binaries and source archives are bound to their release tag; later main-branch changes are not a replacement for those files.

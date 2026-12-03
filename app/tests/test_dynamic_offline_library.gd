@@ -71,9 +71,13 @@ func run():
     f.open(music.user_library.directory.plus_file(name+".meta.json"),File.WRITE)
     f.store_string(to_json({"version":1,"file":name,"title":"Synthetic imported track","bytes":input.size(),"sha256":digest}))
     f.close()
-    check(music.refresh_user_library() and music.track_count() == 5 and music.get_title(4) == "Synthetic imported track", "player_catalog_adopts_import")
+    # Since #15 an embedded tag title wins over the picker title; the generated
+    # fixture carries a comment header, so read the expected value the same way.
+    var embedded = preload("res://scripts/LocalTags.gd").new().read_buffer(input, PoolByteArray(), input.size())
+    var expected_title = embedded.title if embedded.ok and not embedded.title.empty() else "Synthetic imported track"
+    check(music.refresh_user_library() and music.track_count() == 5 and music.get_title(4) == expected_title, "player_catalog_adopts_import")
     check(music.queue_track(4) and music.upcoming_queue == [4], "player_queues_import")
-    check(music.select_track(4) and music.player.stream is AudioStreamOGGVorbis and music.current_title() == "Synthetic imported track", "player_plays_import")
+    check(music.select_track(4) and music.player.stream is AudioStreamOGGVorbis and music.current_title() == expected_title, "player_plays_import")
     music.stop()
     check(music.remove_library_track(4) and not music.available(4) and music.track_count() == 5, "player_delete_tombstones_slot")
     check(music._play_queued() == 0 and music.upcoming_queue.empty(), "deleted_queue_item_skipped_without_retarget")
