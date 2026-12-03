@@ -35,6 +35,7 @@ var _next_occurrence = 0
 var track_index = 0
 var sample_store = null
 var user_library = preload("res://scripts/UserLibraryStore.gd").new()
+var cover_cache = {}
 # Guard against delayed AudioStreamPlayer.finished after an explicit Stop or
 # focus loss. Only a user-started/unpaused track may auto-advance.
 var _advance_on_natural_finish = false
@@ -143,6 +144,68 @@ func track_count():
 func get_title(index):
     if typeof(index) != TYPE_INT or index < 0 or index >= track_count(): return "Unavailable track"
     return TITLES[index] if index < 4 else user_library.slots[index - 4].title
+
+func get_artist(index):
+    if typeof(index) != TYPE_INT or index < 4 or index >= track_count(): return ""
+    var slot = index - 4
+    user_library.ensure_tags(slot)
+    return user_library.slots[slot].artist
+
+func get_album(index):
+    if typeof(index) != TYPE_INT or index < 4 or index >= track_count(): return ""
+    var slot = index - 4
+    user_library.ensure_tags(slot)
+    return user_library.slots[slot].album
+
+func get_duration(index):
+    if typeof(index) != TYPE_INT or index < 4 or index >= track_count(): return 0.0
+    var slot = index - 4
+    user_library.ensure_tags(slot)
+    return float(user_library.slots[slot].duration)
+
+func _clock(seconds):
+    var total = int(round(seconds))
+    return "%d:%02d" % [int(total / 60), total % 60]
+
+# Secondary line for a library row: "Artist · Album · 3:45", with absent
+# fields simply omitted so untagged imports still read as a clean filename row.
+func track_description(index):
+    var parts = PoolStringArray()
+    var artist = get_artist(index)
+    var album = get_album(index)
+    if not artist.empty() and not album.empty(): parts.append(artist + " · " + album)
+    elif not artist.empty(): parts.append(artist)
+    elif not album.empty(): parts.append(album)
+    var duration = get_duration(index)
+    if duration > 0.5: parts.append(_clock(duration))
+    return parts.join("  ·  ")
+
+func row_text(index):
+    var description = track_description(index)
+    return get_title(index) + ("   " + description if not description.empty() else "")
+
+# Returns a texture only when the tag reader stored real embedded artwork.
+# Callers keep their existing bundled/brand fallback when this returns null.
+func cover_texture(index):
+    if typeof(index) != TYPE_INT or index < 4 or index >= track_count(): return null
+    var slot = index - 4
+    user_library.ensure_tags(slot)
+    var digest = user_library.slots[slot].cover
+    if digest.empty(): return null
+    if cover_cache.has(digest): return cover_cache[digest]
+    var data = user_library.cover_bytes(slot)
+    if data.empty(): return null
+    var image = Image.new()
+    var loaded = image.load_jpg_from_buffer(data) if user_library.slots[slot].cover_mime != "image/png" else image.load_png_from_buffer(data)
+    if loaded != OK:
+        if user_library.slots[slot].cover_mime == "image/png": return null
+        loaded = image.load_png_from_buffer(data)
+    if loaded != OK: return null
+    var texture = ImageTexture.new()
+    texture.create_from_image(image, Texture.FLAG_MIPMAPS)
+    if cover_cache.size() >= 8: cover_cache.clear()
+    cover_cache[digest] = texture
+    return texture
 
 func available(index):
     return typeof(index) == TYPE_INT and index >= 0 and index < playlists.available_tracks.size() and playlists.available_tracks[index]

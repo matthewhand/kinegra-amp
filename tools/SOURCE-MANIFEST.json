@@ -1,6 +1,4 @@
 {
-  "application": "Kinegra Amp",
-  "code": 102,
   "files": {
     ".gitattributes": {
       "mode": "100644",
@@ -518,6 +516,10 @@
       "mode": "100644",
       "sha256": "6d600af5b72ed8b457fc6d5c712b44743a28a32e81bdd96e78b267d3b035b824"
     },
+    "app/scripts/LocalTags.gd": {
+      "mode": "100644",
+      "sha256": "022366d4362e2c3583315193761288c1039a02362782ea58807e74a908128782"
+    },
     "app/scripts/MAArtworkController.gd": {
       "mode": "100644",
       "sha256": "29b0a0005366360300ee8896989c1c58b48f6060781189bfd18b5643d513de32"
@@ -560,7 +562,7 @@
     },
     "app/scripts/MusicFirstUI.gd": {
       "mode": "100644",
-      "sha256": "3def0dc914218faeef42578d93d527e936833e7bb281e98baa59575939260200"
+      "sha256": "8d3db50cfd28b6f13b7c84a85d78e3281068a76b9eb2dfafd58ecda3998816a8"
     },
     "app/scripts/MusicUiMemory.gd": {
       "mode": "100644",
@@ -584,7 +586,7 @@
     },
     "app/scripts/OfflineMusic.gd": {
       "mode": "100644",
-      "sha256": "133ad15f72cd8bbb02120347f164f54e7938cf3a8e49558bbd0a5cb3a2f67cba"
+      "sha256": "97c90505d00494034ccdbdf536e5762cbfaec95d542deb0a89dce6345877e823"
     },
     "app/scripts/OfflinePcmStaging.gd": {
       "mode": "100644",
@@ -684,7 +686,7 @@
     },
     "app/scripts/UserLibraryStore.gd": {
       "mode": "100644",
-      "sha256": "40ee4fdcee5f7472cf33e5854c467a376174c491d93c82c94b89a30402021c37"
+      "sha256": "2ec72d2538f4bf22015143be552c7b48ff16f00098d3ccc0c052223a234cbfae"
     },
     "app/scripts/VolumeStore.gd": {
       "mode": "100644",
@@ -840,7 +842,7 @@
     },
     "app/tests/test_dynamic_offline_library.gd": {
       "mode": "100644",
-      "sha256": "3a6a0c7840a17cd50fcbc24bf288993d9bb2003d56c593229716c1162dcfa9d8"
+      "sha256": "83f9d5589f5fea5b20dfd17c4109876ea13fe2facb4f4726f31e8e4da3f194a8"
     },
     "app/tests/test_ephemeral_library_session.gd": {
       "mode": "100644",
@@ -885,6 +887,10 @@
     "app/tests/test_local_audio_buffer.gd": {
       "mode": "100644",
       "sha256": "d0c39a2c71d8124ba130733a6580511c3c9e5b24db87343395b191e605796c12"
+    },
+    "app/tests/test_local_tags.gd": {
+      "mode": "100644",
+      "sha256": "8050066b289aef12efc7c2e8c58bb0ca8532380d72fd415a8111a199697000bd"
     },
     "app/tests/test_ma_artwork_http.gd": {
       "mode": "100644",
@@ -1049,6 +1055,10 @@
     "app/tests/test_offline_shuffle.gd": {
       "mode": "100644",
       "sha256": "1053a2bee1cfdae60e0c9f897f1b3a1ba1a0015abf9d20dafc3cb8852abdff05"
+    },
+    "app/tests/test_offline_tag_rows.gd": {
+      "mode": "100644",
+      "sha256": "b6c7f2d0b734d1ac4884c9d388fde52c321c103a05fde59b48ace06bf0c4edd8"
     },
     "app/tests/test_offline_tv_accessibility.gd": {
       "mode": "100644",
@@ -1224,7 +1234,7 @@
     },
     "app/tests/test_user_library_store.gd": {
       "mode": "100644",
-      "sha256": "908ad4d0b9f71da4ad24d79f634fe0b53983fccbb4f62256dde6ac4c37d74294"
+      "sha256": "ff925a9798522e4a263082193e2e22b55f42c42366909a46b3a04ca203db3cdc"
     },
     "app/tests/test_visual_performance_budgets.gd": {
       "mode": "100644",
@@ -1324,7 +1334,7 @@
     },
     "docs/OFFLINE-LIBRARY.md": {
       "mode": "100644",
-      "sha256": "4093d54229193a7c7bb2eaa8d4bdd6f31bb94bf8ff4f5bc17f373fe64271f22e"
+      "sha256": "c531ba933af4d327b77db1a407635a7d2d25fde46f178d4c9e7112c0f66c7e77"
     },
     "docs/PRIVACY.md": {
       "mode": "100644",
@@ -1348,7 +1358,7 @@
     },
     "docs/VALIDATION.md": {
       "mode": "100644",
-      "sha256": "a210d984be305da030459d7b944a0cbc1de58330961f62d8bfa745d926d46da9"
+      "sha256": "09c8d06157021f92b91bc6bdea457e090713d93b09ac2a001c936a012df65ea3"
     },
     "docs/WEB-REMOTE.md": {
       "mode": "100644",
@@ -2008,7 +2018,7 @@
     },
     "tools/check_source.py": {
       "mode": "100644",
-      "sha256": "d209e93e6bc4e26f1122aa2457c502c34aaced3e1e432b1e57c8fe48828d9c85"
+      "sha256": "49c11c8396bf4f2963c714988ccd55b23c38e195f53de8263179eca559053178"
     },
     "tools/check_web_access.py": {
       "mode": "100644",
@@ -2070,6 +2080,10 @@
       "mode": "100644",
       "sha256": "f294eb681195a2648c049e904e18a7c40f669d5fcddea25451e229a085813d9b"
     },
+    "tools/test_offline_source_tags.py": {
+      "mode": "100644",
+      "sha256": "2f260921fca0b90dee2fb148293747efb1611162ebfea259bc14034f325fcfb2"
+    },
     "tools/test_preview_import_completion.py": {
       "mode": "100644",
       "sha256": "c7d5e0e04bd5a43ffbde64a27230519b8f0809945fcdb21a16ecbd029f5f048b"
@@ -2078,10 +2092,5 @@
       "mode": "100644",
       "sha256": "ba6dd054d6533ae68580f7a5fe53610baa2f099a6385f66f4a620ce2e2c818b4"
     }
-  },
-  "project": "Kinegra Amp",
-  "schema": 1,
-  "scope": "Current Kinegra Amp source, build tools and regression tests. Generated outputs, personal media, credentials and signing material are excluded.",
-  "version": "1.0.20",
-  "version_code": 101
+  }
 }
