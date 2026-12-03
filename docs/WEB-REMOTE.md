@@ -6,7 +6,7 @@ Enable **Settings → Web remote (trusted LAN)**. On a phone or computer on the 
 
 After connecting, browse **Tracks**, **Albums** or **Playlists** and use Search. Open a collection to page/filter its returned tracks. **Play** explicitly starts selected music in Kinegra Amp; **Add to Queue** appends, and **Queue Page** adds available tracks on the displayed page. A collection's Add to Queue asks Music Assistant to expand that collection. **View Queue / Refresh Queue** shows up to ten upcoming items. Adding does not issue a Play command or select another player.
 
-The library uses the Music Assistant connection already configured on the TV. Playback reconnects automatically to Kinegra Amp's own saved identity when needed; if initial pairing is required, approve it in Music Assistant. Catalog reads do not overwrite the TV's highlighted selection. Music Assistant owns the queue. Queue removal/reordering, offline-library control, settings parity are not exposed by this web version. The [Python CLI](CLI.md) uses the same API.
+The library uses the Music Assistant connection already configured on the TV. Playback reconnects automatically to Kinegra Amp's own saved identity when needed; if initial pairing is required, approve it in Music Assistant. Catalog reads do not overwrite the TV's highlighted selection. Music Assistant owns the queue. On verified Music Assistant API schema 65, use **Move up** or **Move down** to reorder adjacent, unbuffered rows in the queue preview. The page reloads the server’s order after acknowledgement. Queue removal, paused seek and full TV settings parity are not exposed. The [Python CLI](CLI.md) uses the same API.
 
 ## Defaults and access
 
@@ -34,7 +34,8 @@ When **Require access key** is enabled, send `Authorization: Bearer ACCESS_KEY` 
 | `POST /api/library/play` | `{"page_id":2,"item":0,"request_id":"unique-action-001"}` |
 | `POST /api/queue/add` | Same page/item/request_id fields; appends selected music |
 | `POST /api/queue/add-page` | `{"page_id":2,"request_id":"unique-action-002"}` |
-| `POST /api/queue/refresh` | `{}` reads up to ten upcoming items |
+| `POST /api/queue/refresh` | `{}` reads up to ten upcoming items and returns a `queue_id` snapshot handle |
+| `POST /api/queue/move` | `{"queue_id":7,"item":1,"direction":"up","request_id":"unique-action-003"}` moves an adjacent unbuffered row on a supported server and returns the refreshed queue |
 | `GET /api/operations/ID` | Polls the bounded library/queue job returned by a POST |
 
 Library/queue POSTs return `202` with an operation ID. Poll for `state: done` or `state: error` and its message. Completed browse jobs contain a page with a `page_id` and row-local numeric `id` values; use those handles for subsequent actions. A changed page or connection invalidates older choices. The client cannot submit an arbitrary player, URI, endpoint or library credential.

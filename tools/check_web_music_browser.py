@@ -8,6 +8,11 @@ state={'unsafe':False,'fail_mutation':False,'mutations':[],'queue':[],'play_stat
 def track(index):return {'item_id':str(index),'provider':'library','name':('<b>not HTML</b>' if index==2 else 'Synthetic Track '+str(index)),'media_type':'track','artists':[{'name':'Synthetic Artist'}],'album':{'name':'Synthetic Album'},'is_playable':index!=3}
 class MA(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
+ def reply(self,code,result):
+  body=json.dumps(result).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+ def do_GET(self):
+  assert self.path=='/info' and self.headers.get('Authorization') is None
+  self.reply(200,{'schema_version':state.get('schema_version',65)})
  def do_POST(self):
   data=json.loads(self.rfile.read(int(self.headers['Content-Length'])));cmd=data['command'];v=data.get('args',{});code=200
   assert self.headers.get('Authorization')=='Bearer synthetic-library-access'
@@ -38,8 +43,14 @@ class MA(BaseHTTPRequestHandler):
   elif cmd=='player_queues/get':result={'queue_id':'fixture-own-output','state':state['play_state'],'active':True,'items':len(state['queue'])+1,'current_index':0,'index_in_buffer':0,'current_item':{'queue_item_id':'current','name':'Synthetic current'},'next_item':state['queue'][0] if state['queue'] else None}
   elif cmd=='player_queues/items':
    state['item_reads']+=1;result=state['queue'][max(0,v['offset']-1):max(0,v['offset']-1)+v['limit']]
+  elif cmd=='player_queues/move_item':
+   assert v['queue_id']=='fixture-own-output' and v['pos_shift'] in [-1,1]
+   rows=state['queue'];index=next(i for i,row in enumerate(rows) if row['queue_item_id']==v['queue_item_id'])
+   assert 0<=index+v['pos_shift']<len(rows)
+   state.setdefault('moves',[]).append(v)
+   rows.insert(index+v['pos_shift'],rows.pop(index));result=None
   else:raise AssertionError(cmd)
-  body=json.dumps(result).encode();self.send_response(code);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
+  self.reply(code,result)
 server=ThreadingHTTPServer(('127.0.0.1',18766),MA);threading.Thread(target=server.serve_forever,daemon=True).start()
 with tempfile.TemporaryDirectory(prefix='shieldamp-web-music-') as folder:
  env=dict(os.environ,XDG_CONFIG_HOME=folder+'/config',XDG_DATA_HOME=folder+'/data',XDG_CACHE_HOME=folder+'/cache')
@@ -47,8 +58,8 @@ with tempfile.TemporaryDirectory(prefix='shieldamp-web-music-') as folder:
  lines=[];ready=threading.Event();keys=[]
  def read():
   for line in p.stdout:
-   lines.append(line)
    if 'WEB_MUSIC_READY ' in line:keys.append(line.strip().split()[-1]);ready.set()
+   else:lines.append(line)
  threading.Thread(target=read,daemon=True).start()
  checks=0
  def ck(ok,name):
@@ -95,6 +106,12 @@ with tempfile.TemporaryDirectory(prefix='shieldamp-web-music-') as folder:
    ck(page.locator('#library-list article').nth(2).get_by_role('button',name='+ Add to Queue').count()==0,'unavailable track has no queue action')
    page.locator('#library-list article').first.get_by_role('button',name='+ Add to Queue',exact=True).click();expect(page.locator('#queue-list li')).to_have_count(1);ck(len(state['mutations'])==1 and state['play_state']=='paused','Add to Queue appends once without playing')
    page.locator('#queue-page').click();expect(page.locator('#queue-list li')).to_have_count(10);ck(len(state['mutations'])==2 and len(state['mutations'][-1]['media'])==24,'Queue Page appends only the 24 available visible tracks')
+   first=page.locator('#queue-list li').first
+   expect(first).to_contain_text('Synthetic Track 1')
+   first.get_by_role('button',name='Move Synthetic Track 1 down').click()
+   expect(page.locator('#message')).to_contain_text('acknowledged the move')
+   expect(page.locator('#queue-list li').nth(1)).to_contain_text('Synthetic Track 1')
+   ck(len(state['moves'])==1 and state['play_state']=='paused','reordering does not start playback')
    page.locator('#next-page').click();expect(page.locator('#library-title')).to_contain_text('26–50');ck('Synthetic Track 26' in page.locator('#library-list').inner_text(),'collection paging reaches later tracks')
    page.locator('#search').fill('Track 126');page.locator('#search-form button').click();expect(page.locator('#library-list article')).to_have_count(1);ck('Synthetic Track 126' in page.locator('#library-list').inner_text(),'collection filtering finds a track beyond the first 100')
    page.locator('#library-list article').first.get_by_role('button',name='▶ Play',exact=True).click();expect(page.locator('#message')).to_contain_text('Play requested');ck(state['play_state']=='playing' and state['mutations'][-1]['option']=='play','explicit row Play uses owned output')
@@ -102,6 +119,19 @@ with tempfile.TemporaryDirectory(prefix='shieldamp-web-music-') as folder:
    page.set_viewport_size({'width':390,'height':844});ck(page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),'mobile layout has no horizontal overflow')
    ck(not errors,'browser has no script errors')
    browser.close()
+  queue=job('/api/queue/refresh',{})['queue']
+  move={'queue_id':queue['queue_id'],'item':1,'direction':'up','request_id':'move-proof-001'}
+  bad=urllib.request.Request(base+'/api/queue/move',data=json.dumps(move).encode(),headers={'Content-Type':'application/json'})
+  try:urllib.request.urlopen(bad,timeout=5);raise AssertionError('unauthenticated move accepted')
+  except urllib.error.HTTPError as error:ck(error.code==401,'queue move requires remote authentication')
+  before=len(state['moves']);result=job('/api/queue/move',move);duplicate=job('/api/queue/move',move)
+  ck(result['state']=='done' and result==duplicate and len(state['moves'])==before+1,'move deduplication and acknowledged refresh')
+  api('/api/queue/move',dict(move,request_id='move-stale-001'),409)
+  state['schema_version']=64
+  unsupported=job('/api/queue/refresh',{})['queue']
+  ck(not unsupported['can_move'] and not any(r['up'] or r['down'] for r in unsupported['items']),'unverified schemas disable moves')
+  api('/api/queue/move',dict(move,queue_id=unsupported['queue_id'],request_id='move-unsupported'),409)
+  state['schema_version']=65
   # Public API guards: no arbitrary media URI/player, no stale page, and no
   # duplicated mutation even if a caller retries the exact idempotency key.
   result=job('/api/library',{'kind':'tracks','offset':0,'search':''});page_id=result['page']['page_id'];ck(result['state']=='done','API library job completes')

@@ -148,7 +148,7 @@ func _preempt_player_metadata():
     players_at=0
 
 func _start(command, args, context):
-    var local_queue = context.get("kind") == "local_queue_action" and command in ["player_queues/play", "player_queues/resume", "player_queues/pause", "player_queues/stop", "player_queues/next", "player_queues/previous", "player_queues/seek", "player_queues/delete_item", "player_queues/clear"]
+    var local_queue = context.get("kind") == "local_queue_action" and command in ["player_queues/play", "player_queues/resume", "player_queues/pause", "player_queues/stop", "player_queues/next", "player_queues/previous", "player_queues/seek", "player_queues/delete_item", "player_queues/clear", "player_queues/move_item"]
     var queue_read = (context.get("kind")=="local_queue_read" and command=="player_queues/get") or (context.get("kind")=="local_queue_items" and command=="player_queues/items")
     if not command in READ_COMMANDS and not (command == "player_queues/play_media" and context.get("kind") in ["play","enqueue"]) and not local_queue and not queue_read and not (context.get("kind")=="offline_page" and command=="player_queues/items") and not (context.get("kind")=="offline_track" and command=="music/tracks/get"):
         _state("invalid_request", "Only catalog/player metadata reads are supported")
@@ -227,8 +227,21 @@ func resolve_local_player(client_id):
         if _id(player.get("player_id")) and available_players.has(player["player_id"]): matches.append(player["player_id"])
     return matches[0] if matches.size()==1 and claims==1 else ""
 
+func probe_queue_move():
+    if request_node!=null or endpoint.empty():return false
+    request_context={"kind":"queue_move_info"}
+    request_node=HTTPRequest.new()
+    request_node.body_size_limit=16384
+    request_node.timeout=4.0
+    request_node.max_redirects=0
+    add_child(request_node)
+    request_node.connect("request_completed",self,"_complete",[epoch])
+    if request_node.request(endpoint+"/info")==OK:return true
+    _dispose_request()
+    return false
+
 func local_queue_request(client_id, action, argument=null):
-    if not action in ["play", "resume", "pause", "stop", "next", "previous", "read", "items", "seek", "remove", "clear"]:
+    if not action in ["play", "resume", "pause", "stop", "next", "previous", "read", "items", "seek", "remove", "clear", "move_item"]:
         _state("invalid_request", "Unsupported TV queue action")
         return false
     var queue_id=resolve_local_player(client_id)
@@ -255,6 +268,12 @@ func local_queue_request(client_id, action, argument=null):
             _state("invalid_request","Select a fresh upcoming queue item")
             return false
         args["item_id_or_index"]=argument # Always an opaque ID, never a position.
+    elif action=="move_item":
+        if typeof(argument)!=TYPE_DICTIONARY or not preload("res://scripts/MAQueuePolicy.gd").new().item_id(argument.get("id")) or not argument.get("direction") in [-1,1]:
+            _state("invalid_request","Invalid queue move")
+            return false
+        args["queue_item_id"]=argument.id
+        args["pos_shift"]=int(argument.direction)
     elif action=="clear":
         args["skip_stop"]=false
     var command="get" if action=="read" else ("delete_item" if action=="remove" else action)
@@ -426,6 +445,13 @@ func _complete(result, response_code, _headers, body, request_epoch):
     last_result_code=result
     last_http_code=response_code
     _dispose_request()
+    if request_context.get("kind")=="queue_move_info":
+        var supported=false
+        if result==HTTPRequest.RESULT_SUCCESS and response_code==200 and body.size()<=16384:
+            var info=JSON.parse(body.get_string_from_utf8())
+            supported=info.error==OK and typeof(info.result)==TYPE_DICTIONARY and info.result.get("schema_version")==65
+        _state("queue_move_supported" if supported else "queue_move_unsupported", "")
+        return
     if response_code in [401, 403]:
         token = ""
         selected.clear()

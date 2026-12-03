@@ -537,7 +537,7 @@
       "mode": "100644"
     },
     "app/scripts/MACatalog.gd": {
-      "sha256": "e5016b36ae780bc67d7e3343874b47fe3d38cb2ab740930dba92aa287ccdc68f",
+      "sha256": "f358e1111324f138b07577c877d75e3eab11437725419faa638044254d179419",
       "mode": "100644"
     },
     "app/scripts/MAPresentationState.gd": {
@@ -549,7 +549,7 @@
       "mode": "100644"
     },
     "app/scripts/MAQueuePolicy.gd": {
-      "sha256": "de3defb2690bd5a497be557f7bbc6e5e595b8b65179c8241d364ef9a41d04b98",
+      "sha256": "0707ae89cd5103885a002d2d08c76542f4f86fa420efe73ed0c79f8e4598957f",
       "mode": "100644"
     },
     "app/scripts/MASetupPanel.gd": {
@@ -557,11 +557,11 @@
       "mode": "100644"
     },
     "app/scripts/MATvQueueRequest.gd": {
-      "sha256": "13d6212b79ae2161ba85fc309bc98812380c182e22e9710dfeedc6786bb5bb74",
+      "sha256": "9b45a4948ba5bdd92e41bdf8dec337f85c717c8f97620208ca4254dbca0fff6e",
       "mode": "100644"
     },
     "app/scripts/Main.gd": {
-      "sha256": "717459388254e6038e548e0446f273c38222fb5447780ab16973dcb9b2ac361b",
+      "sha256": "ea8ca4d6dcd9c9adddd019883a0282362a56d975da0961af9ab113e2cacd0276",
       "mode": "100644"
     },
     "app/scripts/ModalFocus.gd": {
@@ -569,7 +569,7 @@
       "mode": "100644"
     },
     "app/scripts/MusicFirstUI.gd": {
-      "sha256": "5c7189ceafb7cecf10226a081f004bc8716234e11808ccf7f8c907f871c3a178",
+      "sha256": "b05426a5e7de21bf897f7e27caca2e69d6f7fcecdea0082c29d594b4aa12615f",
       "mode": "100644"
     },
     "app/scripts/MusicUiMemory.gd": {
@@ -709,7 +709,7 @@
       "mode": "100644"
     },
     "app/scripts/WebMusicAPI.gd": {
-      "sha256": "99e7f229cc5f6aa9a6ca78c120053c9211331f9bd57721a3d191bab354b1d941",
+      "sha256": "b87fbea4468c7d9cb9024264c573118c51afc6d7bf293163ce2e9a7986f7f653",
       "mode": "100644"
     },
     "app/scripts/WebRemote.gd": {
@@ -717,7 +717,7 @@
       "mode": "100644"
     },
     "app/scripts/WebRemotePage.gd": {
-      "sha256": "043fff1666be5d4b8fe060bc6fd9082c0625b7d7178a5c24f34434bdf9a8b958",
+      "sha256": "fba1c2e647eb1b52e0262431198f17f5f75636089fbebe51675d7d52e46457a4",
       "mode": "100644"
     },
     "app/scripts/WebcamGesturePolicy.gd": {
@@ -969,11 +969,11 @@
       "mode": "100644"
     },
     "app/tests/test_ma_queue_edit_ui.gd": {
-      "sha256": "a814a5abe7c308aac51b98dd67dedd782c88034945ee5a7130d9256781450880",
+      "sha256": "c3bdb16e1c573c3db62cd18b6e7f902c5139dad2dc9c9d5b89ef1a24d5b81af0",
       "mode": "100644"
     },
     "app/tests/test_ma_queue_policy.gd": {
-      "sha256": "13aa1da826391eaa19b8687ae86cf0e804ed46f92e9c0e086cde76f8664fd345",
+      "sha256": "fec82eabfc7df5894ae7ca2679db6c935c269c999684650f8a89e3cbb509c705",
       "mode": "100644"
     },
     "app/tests/test_ma_selected_http.gd": {
@@ -1313,7 +1313,7 @@
       "mode": "100644"
     },
     "clients/kinegra_amp_remote.py": {
-      "sha256": "9887d09f3b266d0e3e6edbc20eda0251f1316807b667483939236080967e3aea",
+      "sha256": "7989d3fd4a86e5f2c5f9e2ba184cd4b7ef051f82854356e5a1da440d83776085",
       "mode": "100755"
     },
     "clients/offline_source.py": {
@@ -1333,7 +1333,7 @@
       "mode": "100644"
     },
     "docs/CLI.md": {
-      "sha256": "e231063bd160061617b08a5ab110b3dec8fd007117603d1c02365e25fb8a465f",
+      "sha256": "510f72519fd588baaf1d919e6112fa0028ec3354f71f2ac3800f4663d28f5f0d",
       "mode": "100644"
     },
     "docs/DEMO.md": {
@@ -1341,11 +1341,11 @@
       "mode": "100644"
     },
     "docs/DEVELOPMENT.md": {
-      "sha256": "af35a2243e89a707b82c5800f722dfb7725b45a70565c3f1ebfbc0efa3066fbb",
+      "sha256": "a6520e1a5ec2507d1d16c92960098c2a27733fa707dc987e8ac52d35a19f6dd3",
       "mode": "100644"
     },
     "docs/MA-LIBRARY-REMOTE.md": {
-      "sha256": "100b65fe911391e2f2d181f95e49befe858c94e531e944ecdc1ce20f57e8043e",
+      "sha256": "f67fd4f980ef27ecce6d0e2b4633d274bc8d7a848ca3ebe8b64d788ef4db25a3",
       "mode": "100644"
     },
     "docs/OFFLINE-COPYING.md": {
@@ -1377,11 +1377,11 @@
       "mode": "100644"
     },
     "docs/VALIDATION.md": {
-      "sha256": "5f797446e8abfe1bfa3b95035d33e37b934bc7c169ace36a3f79bcad4e51e2b4",
+      "sha256": "882541671d2f2feee863e9bc6c1a6f28b3a7b21c1aa6c70473f9de1d36e7de0d",
       "mode": "100644"
     },
     "docs/WEB-REMOTE.md": {
-      "sha256": "2bcf3908a4b62d805bdf344d3840637caf97a3c373e04aaeaf1043f3ce1d4588",
+      "sha256": "9d527d1af52ec6451f94c173422cb2f7612d938e4a9c97004cc60aa83bbc4c7c",
       "mode": "100644"
     },
     "docs/WEBCAM-GESTURES.md": {
@@ -2045,7 +2045,7 @@
       "mode": "100644"
     },
     "tools/check_web_music_browser.py": {
-      "sha256": "3d248e5a22f0b92b48b615d85bbb5de5cabf1d079f3db415d652275a186f19c1",
+      "sha256": "a18cfa41bcced6762fdf950979b2365f3d9c7609e89cdaef51202834283bb184",
       "mode": "100644"
     },
     "tools/check_web_remote.py": {
@@ -2109,7 +2109,7 @@
       "mode": "100644"
     },
     "tools/test_remote_cli.py": {
-      "sha256": "ba6dd054d6533ae68580f7a5fe53610baa2f099a6385f66f4a620ce2e2c818b4",
+      "sha256": "0cae75d7a394435c3e4489b443704e3402d098019636343e8b8b46bf07271be9",
       "mode": "100644"
     }
   }

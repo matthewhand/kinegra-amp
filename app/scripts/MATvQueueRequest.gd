@@ -12,6 +12,8 @@ var command_may_have_been_sent=false
 var argument=null
 var queue_snapshot={}
 var failure_reason=""
+var can_move=false
+var refreshing_move=false
 var policy=preload("res://scripts/MAQueuePolicy.gd").new()
 
 func _owner_is_current():
@@ -23,9 +25,14 @@ func _owner_is_current():
     return typeof(state)==TYPE_DICTIONARY and state.get("paired",false)==true and state.get("client_id","")==client_id and not client_id.empty()
 
 func begin(host_node, facade, endpoint, credential, trust_private, requested, requested_argument=null):
-    if active or not requested in ["play","pause","stop","next","previous","read","items","seek_backward","seek_forward","remove","clear"]:
+    if active or not requested in ["play","pause","stop","next","previous","read","items","seek_backward","seek_forward","remove","clear","move"]:
         return false
     if requested=="remove" and not policy.item_id(requested_argument):return false
+    if requested=="move":
+        if typeof(requested_argument)!=TYPE_DICTIONARY or not policy.item_id(requested_argument.get("id")) or not policy.item_id(requested_argument.get("neighbor")) or not requested_argument.get("direction") in [-1,1]:return false
+        requested_argument=requested_argument.duplicate(true)
+    can_move=false
+    refreshing_move=false
     argument=requested_argument
     failure_reason=""
     queue_snapshot.clear()
@@ -58,30 +65,47 @@ func _on_players(_players):
     if not _owner_is_current():
         _finish(false,{},"TV player changed; no queue command sent")
         return
-    if action in ["play","items","seek_backward","seek_forward","remove"]:
-        if not catalog.local_queue_request(client_id,"read") and active:
-            _finish(false,{},"TV output route could not be verified")
+    if action in ["items","move"] and catalog.probe_queue_move():return
+    if action=="move":
+        _finish(false,{},"REORDERING UNAVAILABLE ON THIS MUSIC ASSISTANT VERSION")
+    elif action in ["play","items","seek_backward","seek_forward","remove"]:
+        _read_queue()
     else:
         _send_mutation(action)
+
+func _read_queue():
+    if not _owner_is_current():
+        _finish(false,{},"TV player changed during the queue read")
+    elif not catalog.local_queue_request(client_id,"read") and active:
+        _finish(false,{},"TV output route could not be verified")
 
 func _send_mutation(command, value=null):
     if not _owner_is_current():
         _finish(false,{},"TV player changed; no queue command sent")
         return
-    command_may_have_been_sent=not command in ["read","items"]
+    command_may_have_been_sent=command_may_have_been_sent or not command in ["read","items"]
     if not catalog.local_queue_request(client_id,command,value) and active:
         _finish(false,{},"TV output route could not be verified")
 
 func _on_state(state, detail):
     if not active: return
-    if state=="queue_accepted":
-        if _owner_is_current(): _finish(true,{},"Music Assistant accepted the queue command")
+    if state in ["queue_move_supported","queue_move_unsupported"]:
+        can_move=state=="queue_move_supported"
+        if action=="move" and not can_move:
+            _finish(false,{},"REORDERING UNAVAILABLE ON THIS MUSIC ASSISTANT VERSION")
+        else:_read_queue()
+    elif state=="queue_accepted":
+        if _owner_is_current() and action=="move":
+            refreshing_move=true
+            _read_queue()
+        elif _owner_is_current(): _finish(true,{},"Music Assistant accepted the queue command")
         else: _finish(false,{},"TV player changed while the request was in flight")
     elif state in ["auth_expired","permission_denied","disconnected","malformed_reply","command_failed","stale_reply","unsafe_route","invalid_request"]:
         if state in ["auth_expired","permission_denied"]:failure_reason="auth_failed"
         var reason="QUEUE REQUEST FAILED"
         if state=="auth_expired": reason="MUSIC ASSISTANT LOGIN EXPIRED"
         elif state=="permission_denied": reason="MUSIC ASSISTANT PERMISSION DENIED"
+        elif refreshing_move: reason="MOVE ACKNOWLEDGED / REFRESH QUEUE BEFORE MOVING AGAIN"
         elif state in ["disconnected","malformed_reply","stale_reply"] and command_may_have_been_sent: reason="PLAYBACK COMMAND RESULT UNKNOWN / CHECK QUEUE"
         elif state=="disconnected": reason="MUSIC ASSISTANT CONNECTION FAILED"
         elif state=="unsafe_route": reason="PLAYBACK ROUTE NOT VERIFIED"
@@ -112,11 +136,9 @@ func _on_snapshot(value):
             _finish(false,{},"SEEK UNAVAILABLE / NEEDS FRESH PLAYING TRACK TIMING")
             return
         _send_mutation("seek",position)
-    elif action in ["items","remove"]:
-        if action=="items" and value.get("item_count",-1)==0:
-            var empty=value.duplicate(true)
-            empty["items"]=[]
-            _finish(true,empty,"Queue is empty")
+    elif action in ["items","remove","move"]:
+        if (action=="items" or refreshing_move) and value.get("item_count",-1)==0:
+            _on_items([])
             return
         var offset=policy.upcoming_offset(value)
         if offset<0:
@@ -139,10 +161,16 @@ func _on_items(items):
             _finish(false,{},"SELECT A FRESH UPCOMING TRACK / REFRESH QUEUE")
             return
         _send_mutation("remove",argument)
+    elif action=="move" and not refreshing_move:
+        if not policy.movable(queue_snapshot,items,argument.id,argument.neighbor,argument.direction):
+            _finish(false,{},"QUEUE CHANGED / REFRESH BEFORE MOVING")
+            return
+        _send_mutation("move_item",argument)
     else:
         var snapshot=queue_snapshot.duplicate(true)
         snapshot["items"]=items
-        _finish(true,snapshot,"Upcoming TV queue items read")
+        snapshot["can_move"]=can_move
+        _finish(true,snapshot,"Queue refreshed after Music Assistant acknowledged the move." if refreshing_move else "Upcoming TV queue items read")
 
 func _finish(ok, snapshot, detail):
     if not active: return

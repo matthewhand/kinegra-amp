@@ -129,6 +129,11 @@ def parser():
     page = sub.add_parser('add-page')
     page.add_argument('--page-id', type=int, required=True)
     page.add_argument('--request-id')
+    move = sub.add_parser('queue-move')
+    move.add_argument('--queue-id', type=int, required=True, help='Snapshot handle from queue')
+    move.add_argument('--item', type=int, required=True)
+    move.add_argument('--direction', choices=['up', 'down'], required=True)
+    move.add_argument('--request-id')
     return p
 
 
@@ -142,8 +147,10 @@ def main(argv=None):
         for name in ['page_id', 'item', 'offset']:
             if hasattr(args, name) and not 0 <= getattr(args, name) <= 100000:
                 raise RemoteError('Page, item and offset must be bounded nonnegative integers.')
+        if hasattr(args, 'queue_id') and not 1 <= args.queue_id <= 2147483647:
+            raise RemoteError('Queue snapshot handle is invalid; refresh Queue.')
         request_id = None
-        if args.command in ['play-item', 'add', 'add-page']:
+        if args.command in ['play-item', 'add', 'add-page', 'queue-move']:
             request_id = args.request_id or uuid.uuid4().hex
             if not re.fullmatch('[A-Za-z0-9_-]{8,64}', request_id):
                 raise RemoteError('Request IDs need 8–64 letters, numbers, underscores or hyphens.')
@@ -160,6 +167,9 @@ def main(argv=None):
                 path, body = '/api/library', {'kind': args.kind, 'search': args.search, 'offset': args.offset}
             elif cmd == 'queue':
                 path, body = '/api/queue/refresh', {}
+            elif cmd == 'queue-move':
+                path = '/api/queue/move'
+                body = {'queue_id': args.queue_id, 'item': args.item, 'direction': args.direction, 'request_id': request_id}
             else:
                 path = {'open': '/api/library/open', 'page': '/api/library/page', 'play-item': '/api/library/play', 'add': '/api/queue/add', 'add-page': '/api/queue/add-page'}[cmd]
                 body = {'page_id': args.page_id}
