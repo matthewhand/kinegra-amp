@@ -61,6 +61,12 @@ var queue_previous_page=null
 var queue_next_page=null
 var queue_download_button=null
 var queue_discard_copy_button=null
+var queue_failures_button=null
+var copy_failures_dialog=null
+var copy_failures_list=null
+var copy_failure_detail=null
+var copy_failure_retry=null
+var copy_failure_snapshot=""
 var queue_play_saved_button=null
 var queue_save_label = null
 var queue_empty_label = null
@@ -555,6 +561,7 @@ func _ready():
     queue_refresh_button=_action(queue_switch,"REFRESH QUEUE", "_refresh_tv_queue_preview")
     queue_refresh_button.rect_min_size.y=50
     queue_download_button=_action(queue_switch,"SAVE QUEUE OFFLINE","_save_queue_offline")
+    queue_failures_button=_action(queue_switch,"FAILED TRACKS","_open_copy_failures")
     queue_discard_copy_button=_action(queue_switch,"DISCARD PENDING COPY","_discard_pending_copy")
     queue_play_saved_button=_action(queue_switch,"PLAY SAVED QUEUE","_play_saved_queue")
     queue_previous_page=_action(queue_switch,"PREVIOUS PAGE","_queue_previous_page")
@@ -593,6 +600,25 @@ func _ready():
     queue_clear_button=_action(queue_actions,"CLEAR","_queue_clear")
     queue_close_button=_action(queue_actions,"CLOSE","_close_queue")
     queue_drawer.hide()
+    copy_failures_dialog=PopupPanel.new()
+    copy_failures_dialog.popup_exclusive=true
+    copy_failures_dialog.add_stylebox_override("panel",_box(INK_SOLID,TEAL,16))
+    root.add_child(copy_failures_dialog)
+    var failure_stack=VBoxContainer.new()
+    copy_failures_dialog.add_child(failure_stack)
+    _text(failure_stack,"FAILED OFFLINE COPIES",22)
+    copy_failures_list=ItemList.new()
+    copy_failures_list.size_flags_vertical=Control.SIZE_EXPAND_FILL
+    failure_stack.add_child(copy_failures_list)
+    copy_failures_list.connect("item_selected",self,"_select_copy_failure")
+    copy_failures_list.connect("item_activated",self,"_retry_copy_failure")
+    copy_failures_list.connect("gui_input",self,"_copy_failure_input")
+    copy_failure_detail=_text(failure_stack,"",16,WARM)
+    copy_failure_detail.autowrap=true
+    var failure_actions=HBoxContainer.new()
+    failure_stack.add_child(failure_actions)
+    copy_failure_retry=_action(failure_actions,"RETRY TRACK","_retry_copy_failure")
+    _action(failure_actions,"CLOSE","_close_copy_failures")
     tv_clear_dialog=ConfirmationDialog.new()
     tv_clear_dialog.window_title="Clear Kinegra Amp queue?"
     tv_clear_dialog.dialog_text="Stop playback and remove every item from this app's Music Assistant queue?"
@@ -724,7 +750,7 @@ func _ready():
 func sync_app_volume():
     if volume_tag==null or app==null:return
     volume_tag.raise()
-    volume_tag.visible=app.app_volume_percent<100
+    volume_tag.visible=app.app_volume_percent<100 or not app.volume_save_ok
     volume_tag.text="APP VOLUME: %d%%%s" % [app.app_volume_percent," / NOT SAVED" if not app.volume_save_ok else ""]
 
 func _enter_fullscreen():
@@ -1057,6 +1083,7 @@ func _close_queue():
     tv_clear_session=null
     tv_clear_client=""
     if tv_clear_dialog!=null:tv_clear_dialog.hide()
+    if copy_failures_dialog!=null:copy_failures_dialog.hide()
     queue_drawer.hide()
     queue_view="tv" if _tv_mode() else "local"
     tv_queue_items.clear()
@@ -1148,7 +1175,8 @@ func show_tv_queue_items(items,ok,detail):
     _refresh_queue()
     _queue_focus_after_read=false
     _remember_queue_selection()
-    if focus_row and not tv_queue_rows.empty():queue_items[queue_selected%32].grab_focus()
+    if focus_row and not tv_queue_rows.empty() and _top_popup(root)==null:
+        queue_items[queue_selected%32].grab_focus()
 func _refresh_queue():
     if app == null or app.offline_music == null or queue_drawer == null:
         return
@@ -1162,6 +1190,11 @@ func _refresh_queue():
     var pending=saver.has_pending()
     queue_download_button.visible=queue_view=="tv" or saver.active or pending
     queue_download_button.text="PAUSE SAVING" if saver.active else ("RESUME SAVING" if pending else "SAVE QUEUE OFFLINE")
+    queue_failures_button.visible=saver.failed>0 and not saver.active
+    queue_failures_button.text="FAILED TRACKS (%d)" % saver.failed
+    if copy_failures_dialog.visible and (not queue_failures_button.visible or copy_failure_snapshot!=saver.checkpoint_id):
+        copy_failures_dialog.hide()
+        if queue_drawer.visible:queue_download_button.grab_focus()
     queue_discard_copy_button.visible=pending and not saver.active
     queue_play_saved_button.visible=not app.offline_save.saved_indices.empty()
     queue_play_saved_button.text="PLAY SAVED SO FAR" if app.offline_save.active else "PLAY SAVED QUEUE"
@@ -1720,7 +1753,7 @@ func _refresh_tv_presentation():
 
 func _fit_stage_button_labels():
     if _stage_font==null: return
-    for button in [library_button,offline_button,queue_button,fullscreen_button,settings_button,visuals_button,previous_button,play_button,tv_pause_button,next_button,stop_button,playlist_button,favorite_button,repeat_button,shuffle_button,preset_button,sensitivity_button,body_button,avatar_button,rewind_button,forward_button,queue_toggle_button,queue_refresh_button,queue_previous_page,queue_next_page,queue_download_button,queue_discard_copy_button,queue_play_saved_button,queue_up_button,queue_down_button,queue_remove_button,queue_clear_button,queue_close_button]:
+    for button in [library_button,offline_button,queue_button,fullscreen_button,settings_button,visuals_button,previous_button,play_button,tv_pause_button,next_button,stop_button,playlist_button,favorite_button,repeat_button,shuffle_button,preset_button,sensitivity_button,body_button,avatar_button,rewind_button,forward_button,queue_toggle_button,queue_refresh_button,queue_previous_page,queue_next_page,queue_download_button,queue_failures_button,queue_discard_copy_button,queue_play_saved_button,queue_up_button,queue_down_button,queue_remove_button,queue_clear_button,queue_close_button]:
         if button==null or not button.is_visible_in_tree() or button.rect_size.x<=0: continue
         var key=str(button.text)+"|"+str(int(button.rect_size.x))+"|"+str(_stage_font.size)
         if button.has_meta("fitted_label_key") and button.get_meta("fitted_label_key")==key: continue
@@ -2366,6 +2399,52 @@ func _save_queue_offline():
     if app.offline_save.active:app.offline_save.cancel()
     else:app.offline_save.begin()
     _refresh_queue()
+
+func _open_copy_failures():
+    var saver=app.offline_save
+    if saver.active or saver.failed==0:return
+    copy_failures_list.clear()
+    copy_failure_snapshot=saver.checkpoint_id
+    for index in range(saver.outcomes.size()):
+        if saver.outcomes[index]!="failed":continue
+        var row=copy_failures_list.get_item_count()
+        copy_failures_list.add_item("%d. %s" % [index+1,saver.entries[index].name])
+        copy_failures_list.set_item_metadata(row,index)
+    if copy_failures_list.get_item_count()==0:return
+    copy_failures_dialog.popup_centered(Vector2(min(850,root.rect_size.x*.94),min(640,root.rect_size.y*.86)))
+    copy_failures_list.select(0)
+    _select_copy_failure(0)
+    copy_failures_list.grab_focus()
+
+func _select_copy_failure(row):
+    var saver=app.offline_save
+    var index=copy_failures_list.get_item_metadata(row)
+    copy_failure_retry.disabled=not saver.can_retry_track(index)
+    copy_failure_detail.text=saver.failure_reason(index)
+    if copy_failure_retry.disabled:copy_failure_detail.text+=" Resume the paused copy before retrying individual tracks."
+
+func _retry_copy_failure(row=-1):
+    if not copy_failures_dialog.visible:return
+    if row<0:
+        var selection=copy_failures_list.get_selected_items()
+        if selection.empty():return
+        row=selection[0]
+    var index=copy_failures_list.get_item_metadata(row)
+    var saver=app.offline_save
+    if saver.checkpoint_id!=copy_failure_snapshot or not saver.can_retry_track(index):return
+    if saver.begin(saver.MAX_TRACKS,index):
+        copy_failures_dialog.hide()
+        queue_download_button.grab_focus()
+    else:
+        copy_failure_detail.text=saver.message
+
+func _copy_failure_input(event):
+    if event.is_action_pressed("ui_right") and not copy_failure_retry.disabled:
+        copy_failure_retry.grab_focus()
+        copy_failures_list.accept_event()
+
+func _close_copy_failures():
+    copy_failures_dialog.hide()
 
 func _discard_pending_copy():
     queue_download_button.grab_focus()

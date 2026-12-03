@@ -19,6 +19,8 @@ func run():
     yield(create_timer(.2),"timeout")
     app.set_visuals_enabled(false)
     var ui=app.music_ui
+    check(not app.gesture_choices.previous.visible and not app.gesture_choices.next.visible,"panel_mode_hides_direct_gesture_bindings_on_first_run")
+    app._set_gesture_mode(1)
     ui._advanced()
     for size in [Vector2(480,800),Vector2(720,1280),Vector2(960,720),Vector2(1280,720),Vector2(1720,720)]:
         OS.window_size=size;app._apply_resolution_base()
@@ -44,6 +46,12 @@ func run():
     yield(create_timer(.1),"timeout")
     app.webcam_gestures.grab_focus()
     yield(create_timer(.1),"timeout")
+    key_press(KEY_DOWN)
+    yield(create_timer(.1),"timeout")
+    check(app.gesture_mode_choice.has_focus() and app.page_scroller.get_global_rect().encloses(app.gesture_mode_choice.get_global_rect()),"dpad_down_reaches_visible_gesture_mode")
+    key_press(KEY_UP)
+    yield(create_timer(.1),"timeout")
+    check(app.webcam_gestures.has_focus(),"dpad_up_returns_to_gesture_checkbox")
     key_press(KEY_ENTER)
     yield(create_timer(.05),"timeout")
     check(app.gesture_policy.enabled and app.webcam_gestures.pressed,"enter_activates_reachable_gesture_checkbox")

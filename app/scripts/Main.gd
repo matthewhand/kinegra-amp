@@ -24,6 +24,8 @@ var volume_path="user://shieldamp_player_gain.cfg"
 var app_volume_percent=100
 var app_volume_slider=null
 var app_volume_label=null
+var app_volume_repair_button=null
+var app_volume_recovery_notice=null
 var volume_store=preload("res://scripts/VolumeStore.gd").new()
 var volume_timer=null
 var volume_dirty=false
@@ -390,7 +392,8 @@ func _build_audio_bus():
 func _restore_app_volume():
 	var saved=volume_store.read(volume_path)
 	volume_load_blocked=not saved.ok
-	app_volume_db=saved.db if saved.ok and saved.found else 0.0
+	volume_save_ok=saved.ok
+	app_volume_db=saved.db if saved.found else 0.0
 	app_volume_percent=int(round(db2linear(app_volume_db)*100.0))
 	_apply_app_gain()
 	volume_timer=Timer.new()
@@ -421,6 +424,21 @@ func set_app_volume(value):
 
 func _sync_app_volume_label():
 	if app_volume_label!=null:app_volume_label.text="APP VOLUME: %d%%%s" % [app_volume_percent," / NOT SAVED" if not volume_save_ok else ""]
+	if app_volume_repair_button!=null:app_volume_repair_button.visible=volume_load_blocked
+	if app_volume_recovery_notice!=null:app_volume_recovery_notice.visible=volume_load_blocked
+
+func _repair_app_volume():
+	volume_save_ok=volume_store.recover(volume_path,app_volume_db)
+	if volume_save_ok:
+		volume_load_blocked=false
+		volume_dirty=false
+		if volume_timer!=null:volume_timer.stop()
+	elif app_volume_recovery_notice!=null:
+		app_volume_recovery_notice.text="Could not repair saved volume. The current level applies for this session; check app storage before trying again."
+	_sync_app_volume_label()
+	if music_ui!=null:music_ui.sync_app_volume()
+	if volume_save_ok and app_volume_slider!=null:app_volume_slider.grab_focus()
+	return volume_save_ok
 
 func _flush_app_volume():
 	if not volume_dirty:return
@@ -537,6 +555,9 @@ func _build_ui():
 	app_volume_slider.hint_tooltip="Volume inside Kinegra Amp. 100% is full level; TV/system volume stays separate."
 	stack.add_child(app_volume_slider)
 	app_volume_slider.connect("value_changed",self,"set_app_volume")
+	app_volume_recovery_notice=_label(stack,"Saved app volume could not be read. Amp starts muted; choose a level, then repair the setting to remember it.")
+	app_volume_repair_button=_button(stack,"REPAIR VOLUME SETTING","_repair_app_volume")
+	app_volume_repair_button.hint_tooltip="Save the current app volume and preserve the damaged setting as a backup. System volume is unchanged."
 	_sync_app_volume_label()
 	_build_web_remote_settings(stack)
 	_build_offline_source_settings(stack)
@@ -558,21 +579,18 @@ func _build_ui():
 	var spacer = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shell.add_child(spacer)
-	var scroller = ScrollContainer.new()
-	scroller.rect_min_size = Vector2(0, 270)
-	scroller.scroll_horizontal_enabled = false
-	scroller.follow_focus = true
-	shell.add_child(scroller)
+	# One vertical scroller owns Settings focus. Nested follow-focus scrollers
+	# can each scroll from stale geometry and leave a focused control clipped.
 	var settings = PanelContainer.new()
 	settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroller.add_child(settings)
+	shell.add_child(settings)
 	var settings_box = VBoxContainer.new()
 	settings.add_child(settings_box)
 	_label(settings_box, "ABOUT / DEVICE AND CONTROLS")
 	device_info_label = _label(settings_box, "Reading device information...")
 	device_refresh_button = _button(settings_box, "REFRESH DEVICE INFO", "_refresh_device_info")
 	_label(settings_box, "TV remotes are often reported as keyboards; their presence is not reliably available to this app.")
-	_label(settings_box, "Feedback, updates and optional support: the GitHub profile opens in a browser. The issue tracker is private.")
+	_label(settings_box, "Feedback, updates and optional support open the GitHub profile in your browser.")
 	_button(settings_box, "GITHUB PROFILE - FEEDBACK", "_open_support_profile")
 	_button(settings_box, "GITHUB PROFILE - UPDATES", "_open_support_profile")
 	_button(settings_box, "GITHUB PROFILE - SUPPORT", "_open_support_profile")
@@ -1975,6 +1993,7 @@ func _build_gesture_settings(parent):
 	gesture_status=_label(parent,"Gestures off",26)
 	_button(parent,"RECENTER HEAD / LOOK FORWARD","_recenter_webcam_head")
 	_button(parent,"TRY GESTURES / RETURN TO PLAYER","_try_webcam_controls")
+	_refresh_gesture_mode_controls()
 func _restore_gesture_setup(setup):
 	gesture_mode="direct" if setup.get_value("installation","webcam_gesture_mode","panel")=="direct" else "panel"
 	gesture_mode_choice.select(1 if gesture_mode=="direct" else 0)

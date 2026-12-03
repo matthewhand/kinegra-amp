@@ -128,11 +128,17 @@ def main():
                 if command=='music/tracks/get':self.server.items.append(args['item_id'])
                 fail=mode=='transient' and (command=='players/all' or command=='music/tracks/get' and args['item_id']=='1') and self.server.faults.get(command,0)==0
                 fail=fail or (mode=='failed-one' and command=='music/tracks/get' and args['item_id']=='1' and self.server.faults.get(command,0)<3)
+                if mode=='failed-pair' and command=='music/tracks/get' and args['item_id'] in ('1','3'):
+                    item=args['item_id']
+                    if self.server.faults.get(item,0)<3:
+                        self.server.faults[item]=self.server.faults.get(item,0)+1
+                        self.send_response(503);self.send_header('Content-Length','0');self.end_headers()
+                        return
                 if fail:
                     self.server.faults[command]=self.server.faults.get(command,0)+1
                     self.send_response(503);self.send_header('Content-Length','0');self.end_headers()
                     return
-                count={'corrupt':2,'large':1537,'slice':9001,'auth-401':4,'auth-403':4}.get(mode,35)
+                count={'failed-pair':5,'corrupt':2,'large':1537,'slice':9001,'auth-401':4,'auth-403':4}.get(mode,35)
                 if command=='players/all':
                     value=[{'player_id':'own-wrapper','provider':'universal_player','type':'player','available':True,'enabled':True,'active_group':None,'synced_to':None,'group_members':[],'static_group_members':[],'active_output_protocol':None,'output_protocols':[{'output_protocol_id':'own-client','protocol_domain':'sendspin','available':True,'derived_from':None}]}]
                 elif command=='player_queues/get':
@@ -155,7 +161,7 @@ def main():
         ma=http.server.ThreadingHTTPServer(('127.0.0.1',0),MA);ma.calls=[];ma.items=[];ma.faults={}
         threading.Thread(target=ma.serve_forever,daemon=True).start()
         try:
-            for mode in ['complete','idle','during','cancel','legacy','transient','failed-one','missing-metadata','resume-start','resume-finish','stalled-pause','large','slice','legacy-journal','auth-401','auth-403','corrupt']:
+            for mode in ['complete','idle','during','cancel','legacy','transient','failed-one','failed-pair','missing-metadata','resume-start','resume-finish','stalled-pause','large','slice','legacy-journal','auth-401','auth-403','corrupt']:
                 if os.environ.get('OFFLINE_CASE') and mode not in os.environ['OFFLINE_CASE'].split(','):continue
                 ma.mode=helper.mode=mode
                 ma.items.clear()
@@ -178,6 +184,8 @@ def main():
                     assert ma.faults=={'players/all':1,'music/tracks/get':1} and helper.faults=={'prepare':1,'download':1}
                 if mode=='failed-one':
                     assert ma.items.count('1')==4 and ma.items[-1]=='1' and len(ma.items)==38
+                if mode=='failed-pair':
+                    assert ma.items==['0','1','1','1','2','3','3','3','4','3','1'],ma.items
                 if mode=='missing-metadata':
                     assert ma.items==[str(index) for index in range(35) if index not in (1,31,32)]
                 if mode=='resume-start':

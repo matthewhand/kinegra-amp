@@ -136,6 +136,7 @@ func run():
         else:
             check(saver.discard() and not saver.has_pending() and not saver.saved_indices.empty(),"discard_keeps_completed_files")
     elif mode=="corrupt":
+        check(saver.failure_reason(0)==saver.FAILURE_MESSAGES.verify and saver.failure_reason(1)==saver.FAILURE_MESSAGES.verify,"corrupt_files_explain_failed_verification")
         check(saver.copied==0 and saver.failed==2 and saver.state=="error" and saver.has_pending() and app.offline_music.user_library.slots.empty(),"corrupt_audio_never_enters_library")
     elif mode=="missing-metadata":
         check(saver.state=="complete" and saver.copied==31 and saver.skipped==4 and saver.failed==0 and not saver.has_pending(),"missing_metadata_skips_only_affected_entries")
@@ -145,6 +146,55 @@ func run():
         check(saver.saved_positions==saved_positions and app.offline_music.user_library.slots.size()==2,"copies_keep_original_order_across_page_boundary")
         saver._restore_checkpoint()
         check(saver.state=="complete" and saver.skipped==4 and saver.saved_positions==saved_positions,"checkpoint_restores_skipped_entries_and_saved_order")
+    elif mode=="failed-pair":
+        var ui=app.music_ui
+        check(saver.failed==2 and saver.saved_positions==[0,2,4],"two_failures_preserve_successful_occurrences")
+        saver.failure_reasons.clear()
+        saver._restore_checkpoint()
+        check(saver.failure_reason(1)==saver.FAILURE_MESSAGES.track and saver.failure_reason(3)==saver.FAILURE_MESSAGES.track,"failure_reasons_recovered_from_disk")
+        var progress_path=saver.checkpoint_path+".progress"
+        var progress=app.offline_music.user_library._json(progress_path,saver.MAX_PROGRESS_BYTES)
+        var evidence=progress.duplicate(true)
+        progress.erase("failure_reasons")
+        saver._write_checkpoint_file(progress_path,progress,saver.MAX_PROGRESS_BYTES)
+        saver._restore_checkpoint()
+        check(saver.can_retry_track(3) and saver.failure_reason(3)=="The earlier copy did not finish.","old_checkpoint_failures_stay_retryable")
+        progress.failure_reasons={"1":"unrecognized test reply","3":{}}
+        saver._write_checkpoint_file(progress_path,progress,saver.MAX_PROGRESS_BYTES)
+        saver._restore_checkpoint()
+        check(saver.failure_reasons.empty() and saver.failed==2,"untrusted_failure_text_never_displayed")
+        saver._write_checkpoint_file(progress_path,evidence,saver.MAX_PROGRESS_BYTES)
+        saver._restore_checkpoint()
+        ui._open_queue()
+        check(ui.queue_failures_button.visible,"failed_tracks_has_queue_entry_point")
+        ui.queue_failures_button.emit_signal("pressed")
+        check(ui.copy_failures_dialog.visible and ui.copy_failures_list.get_item_count()==2,"review_shows_only_failed_tracks")
+        check(ui.copy_failures_list.get_item_text(1)=="4. Fictional 3" and ui.copy_failure_detail.text==saver.FAILURE_MESSAGES.track,"review_identifies_occurrence_and_reason")
+        ui._queue_focus_after_read=true
+        ui.show_tv_queue_items(["Synthetic upcoming title"],true,"")
+        check(ui.copy_failures_list.has_focus(),"late_queue_reply_keeps_focus_in_failed_tracks")
+        ui.handle_topmost_back()
+        check(not ui.copy_failures_dialog.visible and ui.queue_drawer.visible,"back_returns_to_queue_without_leaving_app")
+        ui.queue_failures_button.emit_signal("pressed")
+        ui.copy_failures_list.select(1)
+        ui.copy_failures_list.emit_signal("item_selected",1)
+        ui.copy_failure_retry.emit_signal("pressed")
+        check(saver.active and not ui.copy_failures_dialog.visible,"retry_button_starts_selected_copy")
+        deadline=OS.get_ticks_msec()+15000
+        while saver.active and OS.get_ticks_msec()<deadline:yield(create_timer(.025),"timeout")
+        check(saver.failed==1 and saver.saved_positions==[0,2,3,4] and saver.failure_reasons.keys()==["1"],"selected_retry_leaves_other_failure_untouched")
+        ui.queue_failures_button.emit_signal("pressed")
+        check(ui.copy_failures_list.get_item_text(0)=="2. Fictional 1","remaining_failure_identified")
+        ui._close_queue()
+        check(not ui.copy_failures_dialog.visible,"leaving_queue_also_closes_its_failure_details")
+        ui._open_queue()
+        ui.queue_failures_button.emit_signal("pressed")
+        ui.copy_failures_list.emit_signal("item_activated",0)
+        deadline=OS.get_ticks_msec()+15000
+        while saver.active and OS.get_ticks_msec()<deadline:yield(create_timer(.025),"timeout")
+        check(saver.saved_positions==[0,1,2,3,4] and saver.state=="complete" and not ui.queue_failures_button.visible,"row_activation_finishes_in_original_order")
+        check(app.offline_music.user_library.slots.size()==2 and saver.saved_indices==[4,5,4,5,4],"selective_retry_reuses_files_by_digest")
+        ui._close_queue()
     elif mode=="failed-one":
         check(saver.state=="partial" and saver.copied==33 and saver.failed==1 and saver.has_pending(),"exhausted_track_does_not_block_remaining_tracks")
         check(saver.begin(),"retry_failed_track_from_saved_snapshot")
