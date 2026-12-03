@@ -40,6 +40,9 @@ func http_clock(headers,received_ms,roundtrip_ms):
     var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
     var value={"year":int(match_date.get_string(4)),"month":months.find(match_date.get_string(3))+1,"day":int(match_date.get_string(2)),"hour":int(match_date.get_string(5)),"minute":int(match_date.get_string(6)),"second":int(match_date.get_string(7))}
     if value.year<1970 or value.year>2099 or value.day<1 or value.day>31 or value.hour>23 or value.minute>59 or value.second>59:return invalid
+    var leap=value.year%4==0 and (value.year%100!=0 or value.year%400==0)
+    var days=[31,29 if leap else 28,31,30,31,30,31,31,30,31,30,31]
+    if value.day>days[value.month-1]:return invalid
     var epoch=OS.get_unix_time_from_datetime(value)
     var roundtrip=OS.get_datetime_from_unix_time(epoch)
     for key in value:
@@ -87,3 +90,13 @@ func removable(snapshot,rows,id):
     for row in rows:
         if typeof(row)==TYPE_DICTIONARY and row.get("item_id")==id and _index(row.get("index")) and int(row["index"])>=first:matches+=1
     return matches==1
+
+func movable(snapshot,rows,id,neighbor,direction):
+    if id==neighbor or not direction in [-1,1] or not removable(snapshot,rows,id) or not removable(snapshot,rows,neighbor):return false
+    var source=-1
+    var target=-1
+    for row in rows:
+        if typeof(row)!=TYPE_DICTIONARY or not _index(row.get("index")):continue
+        if row.get("item_id")==id:source=int(row.index)
+        if row.get("item_id")==neighbor:target=int(row.index)
+    return target==source+direction

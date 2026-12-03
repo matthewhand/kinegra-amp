@@ -1174,7 +1174,10 @@ func tv_queue_reconnected():
     if queue_view=="tv":
         tv_queue_preview_status="PLAYBACK CONNECTED / REFRESH QUEUE"
         _refresh_queue()
-func show_tv_queue_items(items,ok,detail):
+var tv_queue_can_move=false
+
+func show_tv_queue_items(items,ok,detail,can_move=false):
+    tv_queue_can_move=ok and can_move
     if queue_view!="tv" or not queue_drawer.visible:return
     _remember_queue_selection()
     var restore_id=_tv_queue_selection_id if _queue_selection_binding()==_tv_queue_selection_binding else ""
@@ -1226,17 +1229,18 @@ func _refresh_queue():
     queue_play_saved_button.text="PLAY SAVED SO FAR" if app.offline_save.active else "PLAY SAVED QUEUE"
     if queue_view=="tv":
         queue_header_label.text="QUEUE"
-        queue_help_label.text="Remove an upcoming item, or clear this app's queue."
+        queue_help_label.text="Move or remove an upcoming item, or clear this app's queue." if tv_queue_can_move else "Remove an upcoming item, or clear this app's queue."
         queue_selected_label.text=("SELECTED / OK FOR FULL TITLE\n"+str(tv_queue_items[queue_selected])) if queue_selected>=0 and queue_selected<tv_queue_items.size() else ""
         queue_selected_label.visible=not queue_selected_label.text.empty()
         queue_save_label.text=app.offline_save.message if not app.offline_save.message.empty() else tv_queue_preview_status
         queue_save_label.show()
         queue_empty_label.text="No unbuffered upcoming items to show."
         queue_empty_label.visible=tv_queue_items.empty() and not tv_queue_preview_status.begins_with("LOADING")
-        for button in [queue_up_button,queue_down_button]:
-            button.disabled=true
-            button.hide()
         var available=app._queue_controls_available()
+        queue_up_button.visible=tv_queue_can_move
+        queue_down_button.visible=tv_queue_can_move
+        queue_up_button.disabled=not available or _tv_move_argument(-1).empty()
+        queue_down_button.disabled=not available or _tv_move_argument(1).empty()
         queue_remove_button.show()
         queue_remove_button.text="REMOVE"
         queue_remove_button.disabled=not available or queue_selected<0 or queue_selected>=tv_queue_rows.size() or not app.tv_queue_policy.item_id(tv_queue_rows[queue_selected].get("item_id"))
@@ -1284,12 +1288,28 @@ func _refresh_queue():
         if button.visible:
             button.text=("%s%02d   %s" % ["[SELECTED]  " if absolute==queue_selected else "",absolute+1,app.offline_music.get_title(items[absolute])])
             button.hint_tooltip=button.text
+func _tv_move_argument(direction):
+    var neighbor=queue_selected+direction
+    if not tv_queue_can_move or _tv_queue_rows_binding!=_queue_selection_binding() or queue_selected<0 or queue_selected>=tv_queue_rows.size() or neighbor<0 or neighbor>=tv_queue_rows.size():return {}
+    var id=tv_queue_rows[queue_selected].get("item_id")
+    var adjacent=tv_queue_rows[neighbor].get("item_id")
+    if not app.tv_queue_policy.item_id(id) or not app.tv_queue_policy.item_id(adjacent):return {}
+    return {"id":id,"neighbor":adjacent,"direction":direction}
+
 func _queue_up():
+    if queue_view=="tv":
+        if not queue_up_button.disabled:app._sendspin_command("move",_tv_move_argument(-1))
+        _refresh_queue()
+        return
     if queue_view!="local": return
     if app.offline_music.queue_move(queue_selected,-1):
         queue_selected-=1
         _refresh_queue()
 func _queue_down():
+    if queue_view=="tv":
+        if not queue_down_button.disabled:app._sendspin_command("move",_tv_move_argument(1))
+        _refresh_queue()
+        return
     if queue_view!="local": return
     if app.offline_music.queue_move(queue_selected,1):
         queue_selected+=1

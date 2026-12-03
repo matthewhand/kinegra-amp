@@ -67,6 +67,14 @@ class RemoteTests(unittest.TestCase):
         code,out,err=self.run_cli('add','--page-id','7','--item','2','--request-id','synthetic-action-001')
         self.assertEqual(code,0,err);writes=[r for r in self.server.seen if r[0]=='POST'];self.assertEqual(len(writes),1)
         self.assertEqual(writes[0][2],{'page_id':7,'item':2,'request_id':'synthetic-action-001'})
+    def test_queue_move_uses_snapshot_and_row_handles(self):
+        args=['queue-move','--queue-id','7','--item','2','--direction','down','--request-id','synthetic-move-001']
+        code,out,err=self.run_cli(*args,key='');self.assertEqual(code,2,err)
+        self.assertFalse(any(r[0]=='POST' for r in self.server.seen))
+        code,out,err=self.run_cli(*args);self.assertEqual(code,0,err)
+        writes=[r for r in self.server.seen if r[0]=='POST']
+        self.assertEqual([(method,path,body) for method,path,body,_ in writes], [
+            ('POST','/api/queue/move',{'queue_id':7,'item':2,'direction':'down','request_id':'synthetic-move-001'})])
     def test_ambiguous_mutation_is_never_retried(self):
         self.server.ambiguous=True
         code,out,err=self.run_cli('play-item','--page-id','7','--item','0')

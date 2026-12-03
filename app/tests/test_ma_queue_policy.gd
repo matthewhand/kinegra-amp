@@ -28,6 +28,14 @@ func run():
     check(not p.removable(s,[{"item_id":"current","index":2}],"current"),"current_id_protected")
     check(not p.removable(s,[{"item_id":"buffered","index":1}],"buffered"),"buffered_index_protected")
     check(not p.removable(s,rows,"missing") and not p.removable(s,rows+rows,"future"),"missing_or_duplicate_id_rejected")
+    if p.has_method("movable"):
+        var upcoming=rows+[{"item_id":"next-future","index":3}]
+        check(p.movable(s,upcoming,"future","next-future",1),"adjacent_upcoming_track_can_move_down")
+        check(p.movable(s,upcoming,"next-future","future",-1),"adjacent_upcoming_track_can_move_up")
+        check(not p.movable(s,upcoming,"future","buffered",-1),"cannot_move_into_buffered_boundary")
+        check(not p.movable(s,upcoming,"future","next-future",-1),"changed_order_invalidates_move")
+        check(not p.movable(s,upcoming+rows,"future","next-future",1),"duplicate_source_rejected")
+    else:check(false,"adjacent_upcoming_move_policy_exists")
     check(not p.item_id("http://bad") and not p.item_id(2) and not p.item_id("bad\n"),"ids_are_opaque_bounded_strings")
     var header="Date: Fri, 01 Jan 2021 00:00:10 GMT"
     var clock=p.http_clock([header],5000,50)

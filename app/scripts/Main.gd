@@ -1786,7 +1786,7 @@ func _queue_controls_available():
 	return not _web_queue_busy() and not _sendspin_controls().empty() and (tv_queue_request==null or _queue_read_in_progress()) and ma_panel!=null and not ma_panel.library_disconnected and ma_panel.sendspin_paired and not ma_panel.endpoint_edit.text.strip_edges().empty() and (not _library_credential(false).empty() or Engine.has_singleton("ShieldAmpTokenStore"))
 func _request_tv_queue(command,argument=null):
 	if command in ["pause","stop","clear"]:_cancel_requested_play()
-	if not command in ["play","pause","stop","next","previous","read","items","seek_backward","seek_forward","remove","clear"]:
+	if not command in ["play","pause","stop","next","previous","read","items","seek_backward","seek_forward","remove","clear","move"]:
 		return false
 	if tv_queue_request!=null:
 		# A preview opened during another request waits for it. Bind it to
@@ -1830,7 +1830,7 @@ func _request_tv_queue(command,argument=null):
 		if command in ["play","next","previous","seek_backward","seek_forward"]:_prepare_stream_visuals()
 		elif command in ["pause","stop","clear"]:stream_warmup_budget.reset()
 		music_ui.show_status("VERIFYING TV ROUTE")
-		if music_ui.queue_view=="tv" and music_ui.queue_drawer.visible:
+		if command!="move" and music_ui.queue_view=="tv" and music_ui.queue_drawer.visible:
 			tv_queue_pending_session=sendspin_facade
 		if command in ["play","next","previous"]:
 			music_ui.set_playback_context("ma")
@@ -1882,8 +1882,11 @@ func _on_tv_queue_result(ok,action,snapshot,detail,operation):
 		elif music_ui.tv_queue_label!=null and music_ui._tv_mode():
 			music_ui.tv_queue_label.text="QUEUE INFO UNAVAILABLE"
 			music_ui.tv_queue_label.show()
-	elif action=="items":
-		music_ui.show_tv_queue_items(snapshot.get("items",[]) if ok else [],ok,detail)
+	elif action=="items" or (action=="move" and ok):
+		music_ui.show_tv_queue_items(snapshot.get("items",[]) if ok else [],ok,detail,snapshot.get("can_move",false))
+	elif action=="move":
+		music_ui.show_tv_queue_items([],false,detail)
+		music_ui.show_status(detail)
 	elif ok:
 		tv_queue_last_action=action
 		if action in ["pause","stop","clear"]:_reset_tv_audio()

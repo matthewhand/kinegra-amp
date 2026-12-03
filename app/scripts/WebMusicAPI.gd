@@ -8,6 +8,8 @@ var jobs={}
 var active={}
 var page={}
 var page_id=0
+var queue_view={}
+var queue_policy=preload("res://scripts/MAQueuePolicy.gd").new()
 var serial=0
 var binding_origin=""
 var binding_hash=""
@@ -19,7 +21,7 @@ func _error(message,code=409):return _reply(code,{"error":message})
 func _safe(value,limit=160):
     var text=str(value).substr(0,limit)
     return "[unavailable]" if "://" in text else text
-func mutation_busy():return not active.empty() and active.get("kind") in ["add","add_page","play"]
+func mutation_busy():return not active.empty() and active.get("kind") in ["add","add_page","play","move"]
 func _valid_shape(value,keys):
     if typeof(value)!=TYPE_DICTIONARY:return false
     for key in value:
@@ -39,11 +41,13 @@ func route(method,path,value):
     elif path=="/api/queue/add":kind="add"
     elif path=="/api/queue/add-page":kind="add_page"
     elif path=="/api/queue/refresh":kind="queue"
+    elif path=="/api/queue/move":kind="move"
     else:return _error("Unknown route",404)
     var allowed=["kind","search","offset"] if kind=="browse" else (["page_id","offset","search"] if kind=="page" else (["page_id","item","request_id"] if kind in ["open","play","add"] else (["page_id","request_id"] if kind=="add_page" else [])))
+    if kind=="move":allowed=["queue_id","item","direction","request_id"]
     if not _valid_shape(value,allowed):return _error("Invalid request fields",400)
     var request_id=str(value.get("request_id",""))
-    if kind in ["add","add_page","play"]:
+    if kind in ["add","add_page","play","move"]:
         var valid=RegEx.new();valid.compile("^[A-Za-z0-9_-]{8,64}$")
         if valid.search(request_id)==null:return _error("A unique request_id is required",400)
         for id in jobs:
@@ -54,6 +58,21 @@ func route(method,path,value):
     if not _prepare_catalog():return _error("Connect your Music Assistant library in Kinegra Amp Settings first.")
     var item={}
     var media=[]
+    if kind=="move":
+        var row=value.get("item")
+        var direction=value.get("direction")
+        if not direction in ["up","down"] or not typeof(row) in [TYPE_INT,TYPE_REAL] or row<0 or row>=10 or floor(row)!=row:
+            return _error("Invalid queue move",400)
+        if queue_view.empty() or value.get("queue_id")!=queue_view.id or queue_view.facade!=app.sendspin_facade or queue_view.client!=app._sendspin_controls().get("client_id"):
+            return _error("Queue changed. Refresh Queue before moving a track.")
+        if not queue_view.snapshot.get("can_move",false):return _error("Reordering is unavailable on this Music Assistant version.")
+        var rows=queue_view.snapshot.items
+        var shift=-1 if direction=="up" else 1
+        var adjacent=int(row)+shift
+        if row>=rows.size() or adjacent<0 or adjacent>=rows.size():return _error("Choose an adjacent upcoming track.")
+        item={"id":rows[int(row)].item_id,"neighbor":rows[adjacent].item_id,"direction":shift}
+        if not queue_policy.movable(queue_view.snapshot,rows,item.id,item.neighbor,shift):return _error("Queue changed. Refresh Queue before moving a track.")
+        queue_view.clear()
     if kind in ["open","play","add","add_page","page"]:
         if typeof(value.get("page_id"))!=TYPE_REAL and typeof(value.get("page_id"))!=TYPE_INT:return _error("Refresh the library page first.")
         if value.page_id!=page_id or page.empty():return _error("This library page changed. Refresh it before choosing music.")
@@ -109,6 +128,7 @@ func _prepare_catalog():
         catalog.connect("queued_playlist_context",self,"_playlist_context")
     if origin!=binding_origin or token.sha256_text()!=binding_hash or catalog.token.empty():
         page.clear()
+        queue_view.clear()
         if not catalog.configure(app.ma_panel.endpoint_edit.text,token,[],app.ma_panel.lan_trust.pressed):return false
         binding_origin=origin
         binding_hash=token.sha256_text()
@@ -131,6 +151,7 @@ func _prepare_playback():
         if (local!=null and local.is_playing()) or (pcm!=null and pcm.active) or (preview!=null and preview.active):
             _finish(false,{},"Current local playback is preserved. Stop it before connecting Music Assistant, or choose an explicit Play action.")
             return false
+    if active.kind=="move":return _start_queue_request("move",active.item)
     active.phase="connect"
     if app._sendspin_controls().empty() and not app.ma_panel._sendspin_start():return false
     active["facade"]=app.sendspin_facade
@@ -184,11 +205,7 @@ func _players_ready(_players):
         else:_finish(false,{},"Could not verify Kinegra Amp's own playback route. Nothing sent to another player.")
         return
     if active.kind=="queue":
-        active.phase="queue"
-        queue_request=load("res://scripts/MATvQueueRequest.gd").new()
-        add_child(queue_request)
-        queue_request.connect("completed",self,"_queue_ready")
-        if not queue_request.begin(app,app.sendspin_facade,app.ma_panel.endpoint_edit.text,catalog.token,app.ma_panel.lan_trust.pressed,"items"):_finish(false,{},"Queue unavailable. Check playback pairing and retry.")
+        if not _start_queue_request("items"):_finish(false,{},"Queue unavailable. Check playback pairing and retry.")
         return
     active.phase="mutation"
     active.sent=true # An ambiguous HTTP result must never cause an automatic retry.
@@ -251,13 +268,33 @@ func _page_ready(value):
     page={"page_id":page_id,"kind":value.get("kind","tracks"),"offset":value.get("offset",0),"search":value.get("search",""),"has_more":value.get("may_have_more",false),"items":rows,"collection":_safe(value.get("playlist",{}).get("name",""))}
     _finish(true,{"page":page.duplicate(true)},"Library loaded." if not rows.empty() else "No music found. Try another search or category.")
 
-func _queue_ready(ok,_action,snapshot,_detail):
-    if active.empty() or active.kind!="queue":return
+func _start_queue_request(action,argument=null):
+    active.phase="queue"
+    active.sent=action=="move"
+    active["facade"]=app.sendspin_facade
+    active["client"]=app._sendspin_controls().get("client_id","")
+    queue_request=load("res://scripts/MATvQueueRequest.gd").new()
+    add_child(queue_request)
+    queue_request.connect("completed",self,"_queue_ready")
+    return queue_request.begin(app,app.sendspin_facade,app.ma_panel.endpoint_edit.text,catalog.token,app.ma_panel.lan_trust.pressed,action,argument)
+
+func _queue_ready(ok,_action,snapshot,detail):
+    if active.empty() or not active.kind in ["queue","move"]:return
+    queue_view.clear()
+    if not ok or not _binding_current():
+        _finish(false,{},_safe(detail) if not ok else "Library access changed. Refresh Queue.")
+        return
     var rows=[]
-    for item in snapshot.get("items",[]):
-        if typeof(item)==TYPE_DICTIONARY:rows.append({"title":_safe(item.get("name","Untitled")),"artist":_safe(item.get("artist",""))})
-    print("WEB_MUSIC_QUEUE ok=",ok," detail=",_safe(_detail))
-    _finish(ok,{"queue":{"items":rows,"limit":10,"state":_safe(snapshot.get("state","unknown"))}},"Upcoming Queue loaded." if ok else _safe(_detail))
+    var items=snapshot.get("items",[])
+    var can_move=snapshot.get("can_move",false)
+    for index in range(items.size()):
+        var item=items[index]
+        var up=can_move and index>0 and queue_policy.movable(snapshot,items,item.item_id,items[index-1].item_id,-1)
+        var down=can_move and index+1<items.size() and queue_policy.movable(snapshot,items,item.item_id,items[index+1].item_id,1)
+        rows.append({"id":index,"title":_safe(item.get("name","Untitled")),"artist":_safe(item.get("artist","")),"up":up,"down":down})
+    queue_view={"id":int(active.id),"facade":active.facade,"client":active.client,"snapshot":snapshot.duplicate(true)}
+    var message=detail if active.kind=="move" else "Upcoming Queue loaded."
+    _finish(true,{"queue":{"queue_id":queue_view.id,"can_move":can_move,"items":rows,"limit":10,"state":_safe(snapshot.get("state","unknown"))}},message)
 
 func _finish(ok,data,message):
     if active.empty():return
@@ -277,6 +314,7 @@ func cancel():
         catalog.queue_free()
         catalog=null
     page.clear()
+    queue_view.clear()
     jobs.clear()
     binding_origin=""
     binding_hash=""
