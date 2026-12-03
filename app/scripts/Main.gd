@@ -26,6 +26,8 @@ var app_volume_slider=null
 var app_volume_label=null
 var app_volume_repair_button=null
 var app_volume_recovery_notice=null
+var crossfade_choice=null
+var crossfade_policy=preload("res://scripts/CrossfadePolicy.gd").new()
 var volume_store=preload("res://scripts/VolumeStore.gd").new()
 var sleep_timer=preload("res://scripts/SleepTimer.gd").new()
 var volume_timer=null
@@ -179,6 +181,9 @@ func _ready():
 	offline_music.android_playback = _background_playback_platform()
 	add_child(offline_music)
 	offline_music.set_volume(app_volume_db)
+	offline_music.crossfade_path = crossfade_path
+	offline_music.restore_crossfade()
+	_sync_crossfade_choice()
 	offline_music.connect("track_changed", self, "_on_offline_track")
 	offline_music.connect("music_state_changed", self, "_on_offline_state")
 	offline_music.connect("local_playback_failed",self,"_on_local_playback_failed")
@@ -560,6 +565,15 @@ func _build_ui():
 	app_volume_repair_button=_button(stack,"REPAIR VOLUME SETTING","_repair_app_volume")
 	app_volume_repair_button.hint_tooltip="Save the current app volume and preserve the damaged setting as a backup. System volume is unchanged."
 	_sync_app_volume_label()
+	_label(stack, "CROSSFADE BETWEEN LOCAL TRACKS")
+	crossfade_choice=OptionButton.new()
+	for seconds in crossfade_policy.OPTIONS:
+		crossfade_choice.add_item("Off" if seconds==0 else "%d seconds" % seconds)
+	crossfade_choice.rect_min_size.y=49
+	crossfade_choice.clip_text=true
+	crossfade_choice.focus_mode=Control.FOCUS_ALL
+	stack.add_child(crossfade_choice)
+	crossfade_choice.connect("item_selected",self,"_select_crossfade")
 	_build_web_remote_settings(stack)
 	_build_offline_source_settings(stack)
 	title_label = _label(stack, "  No music loaded")
@@ -1231,6 +1245,30 @@ func _cycle_offline_playlist():
 
 func _toggle_offline_favorite():
 	return offline_music.toggle_favorite() if offline_music != null else false
+
+var crossfade_path="user://methexis_crossfade_setting.cfg"
+
+func _sync_crossfade_choice():
+	if crossfade_choice==null or offline_music==null:return
+	var options=crossfade_policy.OPTIONS
+	var index=options.find(int(offline_music.crossfade_seconds))
+	crossfade_choice.select(max(0,index))
+	crossfade_choice.hint_tooltip="Crossfade between consecutive local tracks. Current: %s. Off by default; skipped for Music Assistant playback, manual seeks and tracks shorter than twice the fade." % ("off" if int(offline_music.crossfade_seconds)==0 else "%d seconds" % int(offline_music.crossfade_seconds))
+	if not offline_music.crossfade_save_ok:
+		crossfade_choice.hint_tooltip="This crossfade setting could not be saved. The original file is left unchanged."
+
+func _select_crossfade(index):
+	if offline_music==null or typeof(index)!=TYPE_INT or index<0 or index>=crossfade_policy.OPTIONS.size():return false
+	var saved=offline_music.set_crossfade(crossfade_policy.OPTIONS[index])
+	_sync_crossfade_choice()
+	if not saved and music_ui!=null:music_ui.show_status("CROSSFADE SETTING COULD NOT BE SAVED")
+	return saved
+
+func restore_crossfade():
+	if offline_music==null:return false
+	var ok=offline_music.restore_crossfade()
+	_sync_crossfade_choice()
+	return ok
 
 func _cycle_offline_repeat():
 	return offline_music.cycle_repeat() if offline_music != null else "OFF"

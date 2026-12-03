@@ -484,6 +484,14 @@
       "sha256": "f3a289027f4f2e181fac19f584105e672cd4cdcc4462644a18fdf956b63b6178",
       "mode": "100644"
     },
+    "app/scripts/CrossfadePolicy.gd": {
+      "sha256": "8e2ea31e38d1e1b98e35172ef94276ae187d97992937079d79d21f85fa480f95",
+      "mode": "100644"
+    },
+    "app/scripts/CrossfadeStore.gd": {
+      "sha256": "1c4555a7c750521a3035762429fe455cc291a303841f53ee3f50d02b8d593a84",
+      "mode": "100644"
+    },
     "app/scripts/DanceLibrary.gd": {
       "sha256": "b7a9cc483712804907babee575c2ba4169ae06534a4017f6f66f44f38c2605e5",
       "mode": "100644"
@@ -553,7 +561,7 @@
       "mode": "100644"
     },
     "app/scripts/Main.gd": {
-      "sha256": "850b02eea8d14f17836b6698775b40b4b36d125d937e489718c4ec0306c9367c",
+      "sha256": "717459388254e6038e548e0446f273c38222fb5447780ab16973dcb9b2ac361b",
       "mode": "100644"
     },
     "app/scripts/ModalFocus.gd": {
@@ -585,7 +593,7 @@
       "mode": "100644"
     },
     "app/scripts/OfflineMusic.gd": {
-      "sha256": "97c90505d00494034ccdbdf536e5762cbfaec95d542deb0a89dce6345877e823",
+      "sha256": "4b134aa799241fc489201a45a66765899c72bfb33e9f70d026ed83dc66f7b002",
       "mode": "100644"
     },
     "app/scripts/OfflinePcmStaging.gd": {
@@ -830,6 +838,10 @@
     },
     "app/tests/test_credential_lifecycle.gd": {
       "sha256": "45983998da54e219206193535c583be757e66aab8d82fc9811b23c09e0c32cdd",
+      "mode": "100644"
+    },
+    "app/tests/test_crossfade_policy.gd": {
+      "sha256": "8e7f751b510b938f5a102b962cd68bb041d5aec1a90ab526e296680bbf33ae0b",
       "mode": "100644"
     },
     "app/tests/test_dance_repertoire.gd": {
@@ -1365,7 +1377,7 @@
       "mode": "100644"
     },
     "docs/VALIDATION.md": {
-      "sha256": "a7c1ee98371fc0259574ecc9b06e6adad74201019a85cc6ca58dc676f9ab10af",
+      "sha256": "5f797446e8abfe1bfa3b95035d33e37b934bc7c169ace36a3f79bcad4e51e2b4",
       "mode": "100644"
     },
     "docs/WEB-REMOTE.md": {
