@@ -445,6 +445,54 @@ func _ready():
     forward_button.rect_min_size.y = 50
     rewind_button.focus_neighbour_right = rewind_button.get_path_to(forward_button)
     forward_button.focus_neighbour_left = forward_button.get_path_to(rewind_button)
+
+    # Explicit TV D-pad focus navigation between header, transport, and options.
+    # Godot 3 uses focus_neighbour_top/bottom for vertical movement.
+    if settings_button != null and play_button != null:
+        settings_button.focus_neighbour_bottom = settings_button.get_path_to(play_button)
+        play_button.focus_neighbour_top = play_button.get_path_to(settings_button)
+    if queue_button != null and previous_button != null:
+        queue_button.focus_neighbour_bottom = queue_button.get_path_to(previous_button)
+        previous_button.focus_neighbour_top = previous_button.get_path_to(queue_button)
+    if offline_button != null and next_button != null:
+        offline_button.focus_neighbour_bottom = offline_button.get_path_to(next_button)
+        next_button.focus_neighbour_top = next_button.get_path_to(offline_button)
+    if library_button != null and stop_button != null:
+        library_button.focus_neighbour_bottom = library_button.get_path_to(stop_button)
+        stop_button.focus_neighbour_top = stop_button.get_path_to(library_button)
+
+    # Transport horizontal navigation is explicit so TV focus does not depend on
+    # the transient layout pass of the surrounding containers.
+    if play_button != null and previous_button != null:
+        play_button.focus_neighbour_right = play_button.get_path_to(previous_button)
+        previous_button.focus_neighbour_left = previous_button.get_path_to(play_button)
+    if previous_button != null and tv_pause_button != null:
+        previous_button.focus_neighbour_right = previous_button.get_path_to(tv_pause_button)
+        tv_pause_button.focus_neighbour_left = tv_pause_button.get_path_to(previous_button)
+    if tv_pause_button != null and next_button != null:
+        tv_pause_button.focus_neighbour_right = tv_pause_button.get_path_to(next_button)
+        next_button.focus_neighbour_left = next_button.get_path_to(tv_pause_button)
+    if next_button != null and stop_button != null:
+        next_button.focus_neighbour_right = next_button.get_path_to(stop_button)
+        stop_button.focus_neighbour_left = stop_button.get_path_to(next_button)
+
+    # Transport down to options row
+    if play_button != null and playlist_button != null:
+        play_button.focus_neighbour_bottom = play_button.get_path_to(playlist_button)
+        playlist_button.focus_neighbour_top = playlist_button.get_path_to(play_button)
+    if previous_button != null and favorite_button != null:
+        previous_button.focus_neighbour_bottom = previous_button.get_path_to(favorite_button)
+        favorite_button.focus_neighbour_top = favorite_button.get_path_to(previous_button)
+    if tv_pause_button != null and repeat_button != null:
+        tv_pause_button.focus_neighbour_bottom = tv_pause_button.get_path_to(repeat_button)
+        repeat_button.focus_neighbour_top = repeat_button.get_path_to(tv_pause_button)
+    if next_button != null and shuffle_button != null:
+        next_button.focus_neighbour_bottom = next_button.get_path_to(shuffle_button)
+        shuffle_button.focus_neighbour_top = shuffle_button.get_path_to(next_button)
+    if stop_button != null and preset_button != null:
+        stop_button.focus_neighbour_bottom = stop_button.get_path_to(preset_button)
+        preset_button.focus_neighbour_top = preset_button.get_path_to(stop_button)
+
     var timeline_labels=VBoxContainer.new()
     timeline_labels.size_flags_vertical=Control.SIZE_SHRINK_CENTER
     timeline.add_child(timeline_labels)
@@ -1394,8 +1442,18 @@ func _close_library():
     _cancel_library_play_intents()
     if library_config_popup!=null:library_config_popup.hide()
     ma_drawer.hide()
+    if app != null and app.ma_panel != null:
+        app.ma_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        # Disable focus on panel children when hidden
+        _disable_focus_recursive(app.ma_panel)
     if library_button != null:
         library_button.grab_focus()
+
+func _disable_focus_recursive(node):
+    if node is Control:
+        node.focus_mode = Control.FOCUS_NONE
+    for c in node.get_children():
+        _disable_focus_recursive(c)
 
 func _advanced():
     if queue_drawer != null: queue_drawer.hide()

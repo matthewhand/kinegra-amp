@@ -1,16 +1,54 @@
+# Godot 3.6 headless test: drawer/modal focus and TV D-pad reachability
+# Runs under xvfb-run with Dummy audio driver; isolated per-test state dir.
+# Exits 0 on full pass, 41 with any failure count printed as MODAL_FOCUS_FAILURES.
 extends SceneTree
+
 var failures=[]
 var background_presses=0
 func background_pressed():background_presses+=1
-func ck(ok,label):
-    print(("PASS " if ok else "FAIL ")+label)
-    if not ok:failures.append(label)
+func ck(cond,msg):
+    if cond:print("PASS",msg)
+    else:
+        print("FAIL",msg)
+        failures.append(msg)
 func direction(app,action):
-    var event=InputEventAction.new()
-    event.action=action
-    event.pressed=true
-    app._input(event)
-func _init():call_deferred("run")
+    for down in [true,false]:
+        var event=InputEventAction.new()
+        event.action=action;event.pressed=down
+        app._input(event)
+func tap(key):
+    for down in [true,false]:
+        var event=InputEventKey.new()
+        event.scancode=key;event.pressed=down
+        Input.parse_input_event(event)
+func focus_visible(control):
+    if not is_instance_valid(control) or not control.has_focus() or not control.is_visible_in_tree():return false
+    var outline=control.get_stylebox("focus")
+    return outline!=null and not outline is StyleBoxEmpty and get_root().get_visible_rect().encloses(control.get_global_rect())
+func reach(start,target):
+    var pending=[start]
+    while not pending.empty():
+        var current=pending.pop_front()
+        for key in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+            current.grab_focus()
+            tap(key)
+            Input.flush_buffered_events()
+            var next=current.get_focus_owner()
+            if next==target:return true
+            if next!=null and not visited.has(next):
+                visited.append(next)
+                pending.append(next)
+    return false
+var visited=[]
+func navigate(start,target):
+    visited=[start]
+    return reach(start,target)
+func _init():
+    create_timer(15).connect("timeout",self,"deadline")
+    call_deferred("run")
+func deadline():
+    printerr("FAIL modal focus fixture timed out")
+    quit(1)
 func run():
     var app=load("res://Main.tscn").instance()
     get_root().add_child(app)
@@ -66,6 +104,48 @@ func run():
         for control in [ui.library_button,ui.offline_button,ui.queue_button,ui.settings_button,ui.play_button,ui.avatar_button,ui.forward_button]:
             var box=control.get_global_rect()
             ck(box.position.x>=0 and box.end.x<=size.x+1 and box.position.y>=0 and box.end.y<=size.y+1,"Stage control fits "+str(size)+": "+control.text+" "+str(box))
+    for large in [false,true]:
+        app._set_large_text(large)
+        yield(create_timer(.1),"timeout")
+        var mode=" (large text)" if large else " (normal text)"
+        # Close any library catalog left open by earlier drawer checks so the
+        # BFS only traverses stage controls.
+        ui._close_library()
+        yield(create_timer(.1),"timeout")
+        ui.play_button.grab_focus()
+        yield(create_timer(.05),"timeout")
+        for button in [ui.previous_button,ui.next_button,ui.stop_button,ui.queue_button,ui.settings_button]:
+            var found=navigate(ui.play_button,button)
+            ck(found and focus_visible(button),"D-pad reaches visible "+button.text+mode)
+        ck(navigate(ui.play_button,ui.queue_button),"D-pad reaches Queue"+mode)
+        ui.queue_button.grab_focus()
+        tap(KEY_ENTER)
+        Input.flush_buffered_events()
+        yield(create_timer(.05),"timeout")
+        ck(ui.queue_drawer.visible and focus_visible(ui.root.get_focus_owner()),"OK opens Queue with visible focus"+mode)
+        if ui.queue_drawer.visible:
+            tap(KEY_RIGHT)
+            Input.flush_buffered_events()
+            yield(create_timer(.05),"timeout")
+            ck(ui.queue_drawer.is_a_parent_of(ui.root.get_focus_owner()) and focus_visible(ui.root.get_focus_owner()),"D-pad keeps visible Queue focus"+mode)
+            tap(KEY_ESCAPE)
+            Input.flush_buffered_events()
+            yield(create_timer(.05),"timeout")
+            ck(not ui.queue_drawer.visible and focus_visible(ui.queue_button),"Back restores Queue launcher"+mode)
+        ck(navigate(ui.play_button,ui.settings_button),"D-pad reaches Settings"+mode)
+        ui.settings_button.grab_focus()
+        tap(KEY_ENTER)
+        Input.flush_buffered_events()
+        yield(create_timer(.05),"timeout")
+        ck(app.page_scroller.visible and focus_visible(app.app_volume_slider),"OK opens Settings with visible volume focus"+mode)
+        if app.page_scroller.visible:
+            tap(KEY_DOWN)
+            Input.flush_buffered_events()
+            yield(create_timer(.05),"timeout")
+            ck(app.page_scroller.is_a_parent_of(ui.root.get_focus_owner()) and focus_visible(ui.root.get_focus_owner()),"D-pad keeps visible Settings focus"+mode)
+            app._handle_tv_back()
+            yield(create_timer(.05),"timeout")
+            ck(not app.page_scroller.visible and focus_visible(ui.settings_button),"Back restores Settings launcher"+mode)
     app._stop_all_music()
     print("MODAL_FOCUS_FAILURES=",failures.size())
     quit(0 if failures.empty() else 41)
