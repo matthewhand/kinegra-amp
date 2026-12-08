@@ -26,6 +26,7 @@ func focus_visible(control):
     var outline=control.get_stylebox("focus")
     return outline!=null and not outline is StyleBoxEmpty and get_root().get_visible_rect().encloses(control.get_global_rect())
 func reach(start,target):
+    var visited=[start]
     var pending=[start]
     while not pending.empty():
         var current=pending.pop_front()
@@ -39,6 +40,7 @@ func reach(start,target):
                 visited.append(next)
                 pending.append(next)
     return false
+var ui_ref=null
 var visited=[]
 func navigate(start,target):
     visited=[start]
@@ -54,6 +56,7 @@ func run():
     get_root().add_child(app)
     yield(create_timer(.3),"timeout")
     var ui=app.music_ui
+    ui_ref=ui
     ui._open_library()
     yield(create_timer(.1),"timeout")
     ck(ui.ma_drawer.is_set_as_toplevel(),"Library is an actual top-level modal")
@@ -85,6 +88,9 @@ func run():
     ck(not ui.ma_drawer.visible and ui.library_button.has_focus(),"Close restores library opener")
     ui._open_offline_collection()
     yield(create_timer(.1),"timeout")
+    app.offline_music.playlists.set_availability([true,true,true,true])
+    ui._refresh_offline_collection()
+    yield(create_timer(.05),"timeout")
     ui._cue_offline_0()
     ck(ui.offline_play_button.has_focus(),"Choosing an offline track highlights Play selected")
     ck(not app.offline_music.is_playing(),"Choosing an offline track stays silent")
