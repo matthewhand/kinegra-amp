@@ -1445,6 +1445,7 @@ func _close_library():
     _set_library_focus_enabled(app.ma_panel,false)
     _set_library_focus_enabled(ma_drawer,false)
     ma_drawer.hide()
+    if app!=null and app.ma_panel!=null:app.ma_panel.hide()
     if library_button != null:
         library_button.grab_focus()
 

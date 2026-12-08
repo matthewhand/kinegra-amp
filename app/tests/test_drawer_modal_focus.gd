@@ -121,8 +121,10 @@ func run():
         # BFS only traverses stage controls.
         ui._close_library()
         yield(create_timer(.1),"timeout")
+        ui._apply_compact_layout()
         ui.play_button.grab_focus()
         yield(create_timer(.05),"timeout")
+        print("STAGE_START large=",large," focus=",ui.root.get_focus_owner().text if ui.root.get_focus_owner() is Button else ui.root.get_focus_owner().get_class() if ui.root.get_focus_owner() else "null"," drawer=",ui.ma_drawer.visible," panel=",app.ma_panel.visible," active=",ui._active_drawer())
         for button in [ui.previous_button,ui.next_button,ui.stop_button,ui.queue_button,ui.settings_button]:
             trace_focus=(button==ui.previous_button and not large)
             var found=navigate(ui.play_button,button)

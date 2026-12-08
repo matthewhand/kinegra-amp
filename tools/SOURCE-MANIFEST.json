@@ -569,9 +569,9 @@
    "mode": "100644"
   },
   "app/scripts/MusicFirstUI.gd": {
-   "sha256": "474675719c515c0fc497885841fc7dbf4889e3bb62344e260530152009592a13",
+   "sha256": "215e3ea2985a5b70e875a7c14108ad8378818f58c3b72cb395714068c4326560",
    "mode": "100644",
-   "size": 126565
+   "size": 126625
   },
   "app/scripts/MusicUiMemory.gd": {
    "sha256": "08be507475d2e0310936bfdd64b42c477856772dd0e6e6b7e135785b9e009583",
@@ -854,9 +854,9 @@
    "mode": "100644"
   },
   "app/tests/test_drawer_modal_focus.gd": {
-   "sha256": "a30e14fa89f0064df7a440e2d1f002e38725ce3f7074e0ff6f2ece0ef4949e1c",
+   "sha256": "b1894b836f4e1448fa132804c0c5edf4836510030f282a367c26f2c08d960bd4",
    "mode": "100644",
-   "size": 7987
+   "size": 8322
   },
   "app/tests/test_dynamic_offline_library.gd": {
    "sha256": "83f9d5589f5fea5b20dfd17c4109876ea13fe2facb4f4726f31e8e4da3f194a8",
