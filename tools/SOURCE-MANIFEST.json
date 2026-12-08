@@ -854,9 +854,9 @@
    "mode": "100644"
   },
   "app/tests/test_drawer_modal_focus.gd": {
-   "sha256": "ec293615d02e0b6d5602b75f11d27b127b5e1f8b73ae40ed07b5e6ca954f38bc",
+   "sha256": "a30e14fa89f0064df7a440e2d1f002e38725ce3f7074e0ff6f2ece0ef4949e1c",
    "mode": "100644",
-   "size": 7644
+   "size": 7987
   },
   "app/tests/test_dynamic_offline_library.gd": {
    "sha256": "83f9d5589f5fea5b20dfd17c4109876ea13fe2facb4f4726f31e8e4da3f194a8",

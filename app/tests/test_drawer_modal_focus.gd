@@ -25,6 +25,7 @@ func focus_visible(control):
     if not is_instance_valid(control) or not control.has_focus() or not control.is_visible_in_tree():return false
     var outline=control.get_stylebox("focus")
     return outline!=null and not outline is StyleBoxEmpty and get_root().get_visible_rect().encloses(control.get_global_rect())
+var trace_focus=false
 func reach(start,target):
     var visited=[start]
     var pending=[start]
@@ -35,6 +36,8 @@ func reach(start,target):
             tap(key)
             Input.flush_buffered_events()
             var next=current.get_focus_owner()
+            if trace_focus:
+                print("FOCUS_TRACE key=",key," current=",current.text if current is Button else current.get_class()," next=",next.text if next is Button else next.get_class() if next else "null")
             if next==target:return true
             if next!=null and not visited.has(next):
                 visited.append(next)
@@ -121,8 +124,10 @@ func run():
         ui.play_button.grab_focus()
         yield(create_timer(.05),"timeout")
         for button in [ui.previous_button,ui.next_button,ui.stop_button,ui.queue_button,ui.settings_button]:
+            trace_focus=(button==ui.previous_button and not large)
             var found=navigate(ui.play_button,button)
             ck(found and focus_visible(button),"D-pad reaches visible "+button.text+mode)
+            trace_focus=false
         ck(navigate(ui.play_button,ui.queue_button),"D-pad reaches Queue"+mode)
         ui.queue_button.grab_focus()
         tap(KEY_ENTER)
