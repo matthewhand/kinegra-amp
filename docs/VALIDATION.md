@@ -12,6 +12,8 @@ python3 -m unittest discover -s packaging
 
 Music Assistant queue-move regressions cover adjacent unbuffered rows, stale identities, TV focus and unchanged order before acknowledgement, authenticated browser/API operations, request deduplication, and CLI snapshot handles. An unknown schema disables reordering. These use a synthetic server; the supported API contract was checked against Music Assistant 2.10.7 source, not a live installation.
 
+TV D-pad regressions cover reachability from Play to the transport, Queue and Settings in normal and large text, visible focus, and returning focus to the invoking control when an overlay closes. Host checks synthesize key events and drain buffered pointer input before traversal; physical remote input remains a device check.
+
 Local-library regressions cover bounded ID3v2.3/2.4, ID3v1 and Vorbis-comment parsing (including UTF-16, lying frame lengths, truncated tags and oversized covers), catalog v1→v2 migration, cover-blob caching and missing-blob recovery, tagged/untagged rows, and the offline copy helper keeping MP3/Ogg tags byte-identical.
 
 Local crossfade regressions cover the bounded equal-power curve (constant power across the boundary), skip rules (off, Music Assistant sources, manual seeks, last track, tracks shorter than twice the fade), the dedicated versioned preference file, corrupt-file preservation, and Settings reachability at normal and large text. They verify the fade envelope and gain decisions deterministically; a two-stream overlap with ±50 ms timing is not covered yet, and host Dummy audio cannot measure a silence gap.

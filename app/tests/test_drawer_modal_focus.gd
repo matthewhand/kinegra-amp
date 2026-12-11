@@ -122,6 +122,11 @@ func run():
         ui._close_library()
         yield(create_timer(.1),"timeout")
         ui._apply_compact_layout()
+        # Modal pointer checks earlier in this fixture leave buffered mouse
+        # events; flush them before BFS so they cannot reopen the library.
+        Input.flush_buffered_events()
+        yield(create_timer(.05),"timeout")
+        ui._close_library()
         ui.play_button.grab_focus()
         yield(create_timer(.05),"timeout")
         print("STAGE_START large=",large," focus=",ui.root.get_focus_owner().text if ui.root.get_focus_owner() is Button else ui.root.get_focus_owner().get_class() if ui.root.get_focus_owner() else "null"," drawer=",ui.ma_drawer.visible," panel=",app.ma_panel.visible," active=",ui._active_drawer())

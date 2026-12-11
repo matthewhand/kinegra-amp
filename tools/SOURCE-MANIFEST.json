@@ -854,9 +854,9 @@
    "mode": "100644"
   },
   "app/tests/test_drawer_modal_focus.gd": {
-   "sha256": "b1894b836f4e1448fa132804c0c5edf4836510030f282a367c26f2c08d960bd4",
+   "sha256": "1ab97c70eb98646f2b906ae4a59bb2a1aed9579d1b396066b207dc756c07bec8",
    "mode": "100644",
-   "size": 8322
+   "size": 8582
   },
   "app/tests/test_dynamic_offline_library.gd": {
    "sha256": "83f9d5589f5fea5b20dfd17c4109876ea13fe2facb4f4726f31e8e4da3f194a8",
@@ -1379,7 +1379,7 @@
    "mode": "100644"
   },
   "docs/VALIDATION.md": {
-   "sha256": "882541671d2f2feee863e9bc6c1a6f28b3a7b21c1aa6c70473f9de1d36e7de0d",
+   "sha256": "d316603a6cccecba2c66d0423e95eb6f9dd5ecc7fea623814f7e0c3034f93da6",
    "mode": "100644"
   },
   "docs/WEB-REMOTE.md": {
