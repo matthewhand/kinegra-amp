@@ -51,14 +51,31 @@ def main():
         with opener.open(request,timeout=10) as response:audio=response.read()
         assert len(audio)==manifest['bytes'] and hashlib.sha256(audio).hexdigest()==manifest['sha256']
         assert prepare('Original/fictional0.m4a')==manifest
+        m4a_manifest = manifest
+        m4a_audio = audio
+        # FLAC byte-identical copy test
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-f','lavfi','-i','sine=frequency=880:duration=10','-c:a','flac','-sample_fmt','s16',str(music/'Original'/'flac_test.flac')],check=True)
+        flac_manifest=prepare('Original/flac_test.flac')
+        assert flac_manifest['file'].endswith('.flac'), 'FLAC should be copied byte-identically with .flac extension'
+        request=urllib.request.Request(helper_url+'/audio/'+flac_manifest['file'],headers={'Authorization':'Bearer '+key})
+        with opener.open(request,timeout=10) as response:
+            flac_audio=response.read()
+        assert len(flac_audio)==flac_manifest['bytes'] and hashlib.sha256(flac_audio).hexdigest()==flac_manifest['sha256']
+        # Verify byte-identical by comparing with original
+        with open(music/'Original'/'flac_test.flac','rb') as f:
+            original_flac=f.read()
+        assert flac_audio==original_flac, 'FLAC copy must be byte-identical to source'
+
         long_file=prepare('Original/long.mp3')
         assert long_file['bytes']>2*1024*1024
-        request.add_header('Range','bytes=500-799')
-        with opener.open(request,timeout=10) as response:
-            assert response.status==206 and response.headers['Content-Range']==f"bytes 500-799/{manifest['bytes']}"
-            assert response.read()==audio[500:800]
-        request.add_header('Range','bytes=9-3')
-        try:opener.open(request,timeout=10);raise AssertionError('invalid range accepted')
+        m4a_request=urllib.request.Request(helper_url+'/audio/'+m4a_manifest['file'],headers={'Authorization':'Bearer '+key})
+        m4a_request.add_header('Range','bytes=500-799')
+        with opener.open(m4a_request,timeout=10) as response:
+            assert response.status==206 and response.headers['Content-Range']==f"bytes 500-799/{m4a_manifest['bytes']}"
+            assert response.read()==m4a_audio[500:800]
+        m4a_request2=urllib.request.Request(helper_url+'/audio/'+m4a_manifest['file'],headers={'Authorization':'Bearer '+key})
+        m4a_request2.add_header('Range','bytes=9-3')
+        try:opener.open(m4a_request2,timeout=10);raise AssertionError('invalid range accepted')
         except urllib.error.HTTPError as error:assert error.code==416
         class FaultHelper(module.Handler):
             def do_POST(self):

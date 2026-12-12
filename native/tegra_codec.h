@@ -8,6 +8,7 @@ extern "C" {
 
 #define TM_CODEC_MP3 1
 #define TM_CODEC_OGG_VORBIS 2
+#define TM_CODEC_FLAC 3
 #define TM_MAX_COMPRESSED (128u * 1024u)
 #define TM_MAX_PCM_FRAMES 8192u
 #define TM_OGG_ARENA_BYTES (2u * 1024u * 1024u)

@@ -52,8 +52,8 @@ static godot_variant GDCALLINGCONV method(godot_object *object, void *data,
     if (!codec) return integer(-1);
     if (operation == OPEN) {
         godot_int raw_format = argc == 1 && api->godot_variant_get_type(argv[0]) == GODOT_VARIANT_TYPE_INT ? api->godot_variant_as_int(argv[0]) : 0;
-        int format = raw_format == 1 ? 1 : (raw_format == 2 ? 2 : 0);
-        int ok = !codec->decoder && (format == 1 || format == 2);
+        int format = raw_format == 1 ? 1 : (raw_format == 2 ? 2 : (raw_format == 3 ? 3 : 0));
+        int ok = !codec->decoder && (format == 1 || format == 2 || format == 3);
         if (ok) codec->decoder = tm_create(format);
         godot_variant result;
         api->godot_variant_new_bool(&result, ok && codec->decoder != NULL);

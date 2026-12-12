@@ -476,7 +476,7 @@ func _prepared(body):
     var parsed=JSON.parse(body.get_string_from_utf8())
     var value=parsed.result if parsed.error==OK else null
     var store=app.offline_music.user_library
-    if typeof(value)!=TYPE_DICTIONARY or not store._hex(value.get("sha256")) or not typeof(value.get("bytes")) in [TYPE_INT,TYPE_REAL] or value.bytes!=int(value.bytes) or value.bytes<4 or value.bytes>MAX_BYTES or not value.get("file","") in [value.sha256+".mp3",value.sha256+".ogg"]:
+    if typeof(value)!=TYPE_DICTIONARY or not store._hex(value.get("sha256")) or not typeof(value.get("bytes")) in [TYPE_INT,TYPE_REAL] or value.bytes!=int(value.bytes) or value.bytes<4 or value.bytes>MAX_BYTES or not value.get("file","") in [value.sha256+".mp3",value.sha256+".ogg",value.sha256+".flac"]:
         _retry("prepare")
         return
     var slot=_slot_for(value.sha256)

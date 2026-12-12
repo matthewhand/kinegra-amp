@@ -54,7 +54,7 @@ final class LocalFileOutput implements AutoCloseable {
         for (int index = 0; index < extractor.getTrackCount(); index++) {
             MediaFormat format = extractor.getTrackFormat(index);
             String type = format.getString(MediaFormat.KEY_MIME);
-            if ("audio/mpeg".equals(type) || "audio/vorbis".equals(type)) {
+            if ("audio/mpeg".equals(type) || "audio/vorbis".equals(type) || "audio/flac".equals(type)) {
                 extractor.selectTrack(index);
                 return format;
             }

@@ -13,7 +13,7 @@
    "mode": "100644"
   },
   "README.md": {
-   "sha256": "b9cf4888977d098457aa6c495fcaab36afee18765fc5084718fec10a6e624bae",
+   "sha256": "67ae111c391953c6bdfef25106bab3fa460ef3e79004b06eda896e69b7d11daa",
    "mode": "100644"
   },
   "TODO.md": {
@@ -89,7 +89,7 @@
    "mode": "100644"
   },
   "android_secure_storage/src/main/java/au/local/shieldamp/LocalFileOutput.java": {
-   "sha256": "e793622d40581247fa72f5b2cc52f982ebf518234f8d9471b058e536b72ee610",
+   "sha256": "b7f58de4c66688dbb8e85439937ee92be97e70a3d75e16bf672e365fdcae7bab",
    "mode": "100644"
   },
   "android_secure_storage/src/main/java/au/local/shieldamp/LocalFileQueue.java": {
@@ -117,7 +117,7 @@
    "mode": "100644"
   },
   "android_secure_storage/src/main/java/au/local/shieldamp/OfflineLibraryAdmission.java": {
-   "sha256": "9b62a1c8c6a803d890688a0aea103d471e99a666ddf3945c9df9a4860a38972a",
+   "sha256": "317940ddd4130a00067261acd493d8580778daf2d8f592258cf3c418a1e9ff6b",
    "mode": "100644"
   },
   "android_secure_storage/src/main/java/au/local/shieldamp/SelfTaskCleaner.java": {
@@ -578,7 +578,11 @@
    "mode": "100644"
   },
   "app/scripts/NativeDecoderPlayer.gd": {
-   "sha256": "8ac43123f958329cb6375f5359d1c22d861cd78ad761072990b5ca45c986f735",
+   "sha256": "5b02103b27a45ea245f0292827e1f51a88de6d4f5366e0f22086d8861b32f84c",
+   "mode": "100644"
+  },
+  "app/scripts/NativeFlacLoader.gd": {
+   "sha256": "c0807f7fa230b8a36ffcf00988277f68b97b5afd56a8483f646ea7dbf81c25cd",
    "mode": "100644"
   },
   "app/scripts/NativeHTTPTransport.gd": {
@@ -602,7 +606,7 @@
    "mode": "100644"
   },
   "app/scripts/OfflineQueueSave.gd": {
-   "sha256": "8c9cca250e0cecdb70be0af5f3f9540da9cabfc3dbe111d0e545c009f276b668",
+   "sha256": "5478c9ce1aad1e72a6d9735d622714c559310daf9ea203a8ffd139782e77b39f",
    "mode": "100644"
   },
   "app/scripts/OriginalHorizon.gd": {
@@ -698,7 +702,7 @@
    "mode": "100644"
   },
   "app/scripts/UserLibraryStore.gd": {
-   "sha256": "2ec72d2538f4bf22015143be552c7b48ff16f00098d3ccc0c052223a234cbfae",
+   "sha256": "4ce7d909ce8769cb50357776ca2996cb31a3899de4ae653a614a025adf7cbb8e",
    "mode": "100644"
   },
   "app/scripts/VolumeStore.gd": {
@@ -1026,6 +1030,10 @@
    "sha256": "79a69e4bd3f44ca26c6ebd29ef4f1a4bf8b08c0115f79f262caa2b701de4be7e",
    "mode": "100644"
   },
+  "app/tests/test_native_flac_playback.gd": {
+   "sha256": "dd557988fc944c789eba7dfe5a066040c31a75338de9948efe1b9ef5d8ebc552",
+   "mode": "100644"
+  },
   "app/tests/test_native_http.gd": {
    "sha256": "d9b431be3636a80bdb537bdba807a99e29874acfe4301fb9fe76e68b061b63c6",
    "mode": "100644"
@@ -1323,8 +1331,8 @@
    "mode": "100755"
   },
   "clients/offline_source.py": {
-   "sha256": "1e40ef87ea9d9284595c6f9b29a6ff185359f604f635cc49f10d2abbd470bda8",
-   "mode": "100644"
+   "sha256": "04816f30e7610e6ee10fd17dbb892f47121d81f94928b8a607055bd42a2ec044",
+   "mode": "100755"
   },
   "docs/ARTWORK-AND-FULLSCREEN.md": {
    "sha256": "32f4d0352f26577f907ed75528443bbf999f8a4005d5da2d3fee4209176168cd",
@@ -1347,7 +1355,7 @@
    "mode": "100644"
   },
   "docs/DEVELOPMENT.md": {
-   "sha256": "a6520e1a5ec2507d1d16c92960098c2a27733fa707dc987e8ac52d35a19f6dd3",
+   "sha256": "977a2e6fdd9fb30e3204278049013b82cfdce9656af0d5a2a0aaf62d0c0d1bf7",
    "mode": "100644"
   },
   "docs/MA-LIBRARY-REMOTE.md": {
@@ -1355,15 +1363,15 @@
    "mode": "100644"
   },
   "docs/OFFLINE-COPYING.md": {
-   "sha256": "85278f7af1307030aee677262981141e3281b874f03553134fe3d087785402c1",
+   "sha256": "abfc7ad107bb4d5ef611aa303e7976bd8b222230e22a78505caeb50f0ce882c0",
    "mode": "100644"
   },
   "docs/OFFLINE-LIBRARY.md": {
-   "sha256": "c531ba933af4d327b77db1a407635a7d2d25fde46f178d4c9e7112c0f66c7e77",
+   "sha256": "fa6ea7f8505715b5ec621c5bce4505a032eedaf1d9294efbcdd7c23166b828c9",
    "mode": "100644"
   },
   "docs/PRIVACY.md": {
-   "sha256": "73da608e4f9cd6dd1f82cd103c4236dfefe823ac3306e97c02a801de0b39d7c2",
+   "sha256": "a4266cf4d745187c2f77be8e02cf58ad5a212f0756a20267add934099b4a352c",
    "mode": "100644"
   },
   "docs/RELEASE.md": {
@@ -1383,7 +1391,7 @@
    "mode": "100644"
   },
   "docs/VALIDATION.md": {
-   "sha256": "3a2d4cac04dfb753c5713ca063fb3f4c4816b7c51798b86e83bf4a64e9d5ab36",
+   "sha256": "341497ca3553d0661b4c9969d2814df27a7f34b87967d8e2db7c37ecb2e1eff5",
    "mode": "100644"
   },
   "docs/WEB-REMOTE.md": {
@@ -1447,7 +1455,7 @@
    "mode": "100644"
   },
   "native/build_native.sh": {
-   "sha256": "f6b57df586ce9575c10e2570c5f516390664cb83970f4e8be839a3bcfa97c380",
+   "sha256": "f472e06ddb183aacd7ec0096f6343b9a9eaf1b3b2dc5994a4de1e6661e6b3041",
    "mode": "100755"
   },
   "native/build_sendspin_adapter.sh": {
@@ -1458,12 +1466,16 @@
    "sha256": "1dfb4a1176772f5eef0ebbb1e067b7742ed56d12b033e132c9616b5c5ba17b2e",
    "mode": "100755"
   },
+  "native/flac_bridge.cpp": {
+   "sha256": "b0257be5679db28e5bb739963798cb6a92f6006c43ab74d9ef09e96407b9836a",
+   "mode": "100644"
+  },
   "native/godot-opensl-runtime.json": {
    "sha256": "046e7ab9f35ec5f3c98a8f363f42f6c57aae288582a38c428dc7d2457dc96dc0",
    "mode": "100644"
   },
   "native/godot_codec.c": {
-   "sha256": "d65ffa80935df02e54b5b7d6d55f8415c51e6c5ffc52564847aad6b1185ada3f",
+   "sha256": "1bec3306adafe8b0ecffa17ee83beae19a95934bde536cf003f3bb72c33a4b21",
    "mode": "100644"
   },
   "native/godot_sendspin.cpp": {
@@ -1543,11 +1555,11 @@
    "mode": "100644"
   },
   "native/tegra_codec.c": {
-   "sha256": "7604ee30c1173c59e2a387378a6ebe97396a4f1ba9af8124531c84867a98abd8",
+   "sha256": "5ed3904489c3b684de223d89275b32375709c22cfeb622c1bc59627139ada9e4",
    "mode": "100644"
   },
   "native/tegra_codec.h": {
-   "sha256": "22a496027bf0e5168eec536393ad519b45d632a517f8ba86115def86339ac9f2",
+   "sha256": "b8080fa7cff443940a048715ff6e3a6e97f5a122e64095b48915fb74c0200916",
    "mode": "100644"
   },
   "native/test_noise_pattern_bounds.sh": {
@@ -1603,7 +1615,7 @@
    "mode": "100644"
   },
   "native/tests/test_native.py": {
-   "sha256": "594391a36c6e24bfb164acda923df32248ac279364bb1c5974fe8823be7a60fb",
+   "sha256": "532cd5b4a5451d6ac21175d700cf520590d051d1ff887c817befc35232ebe2b9",
    "mode": "100644"
   },
   "native/tests/test_native_http.py": {
@@ -1838,6 +1850,90 @@
    "sha256": "ed3e2511afda63629810e8fe5f55838f0205b579faa96eb3b694f48b2f63b338",
    "mode": "100644"
   },
+  "native/vendor/micro-flac/include/micro_flac/flac_decoder.h": {
+   "sha256": "12d724be1953c5e195ecd326e6ef978e5eaa093187724868a7259d09eaddd671",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/include/micro_flac/pcm_format.h": {
+   "sha256": "e496506a2c28e7f5dffdd127de6caa707ffd43544a2e671239f911153f7017f2",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/alloc.h": {
+   "sha256": "6dfd33e3b91d0413eec2b5788cd0b971faa538e5560c44c53b83d571ea2e54f7",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/bit_reader.h": {
+   "sha256": "4cfd2ce7ae8c4cd78fe84dbad5c9e1bf9695963579743f4a51c0df1b962cc535",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/compiler.h": {
+   "sha256": "8111f3f3ecf73d5481da4a817ac8dd14f5ebfdc5ab9d894b5ab7ffd1e3b19255",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/crc.cpp": {
+   "sha256": "feade84c686ff702f12b04b2cfbfc0fd25aab9a095cd86da10f3bb9f34526021",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/crc.h": {
+   "sha256": "cd6e20bdd469594c32bb77352de8d34c34b5a33caa293db822b6dbf9fd70e8ed",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/decorrelation.cpp": {
+   "sha256": "ad9f4bad82f76d9e73175e85f2adef5f5fdaf61889ae7430c5ec1907466d475f",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/decorrelation.h": {
+   "sha256": "86ae679e5afa8884e4432f0a0abce1874651e6df669bd2cdd975cda2a157391d",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/flac_decoder.cpp": {
+   "sha256": "da8d09393c14ab66f262584a3dadaa183e765bcbda03c2f72e4b5762f98a7fce",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/flac_format.h": {
+   "sha256": "04e155b131c54358df7024fea349a43fbc0db112d1be146d279e425e78b5a53d",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/frame_header.cpp": {
+   "sha256": "50f508b75db915b4de7252ef754b5f8e896f0399e51d75769349b7b86b7cdfcc",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/frame_header.h": {
+   "sha256": "c01e10d956e5e02df6fb962cd03dba65a6a55d5f14f740ca000b085c5e891544",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/lpc.cpp": {
+   "sha256": "a9da21fdcc28eb61ffbb951730d752eaa33d2c3a02d01712d84ccf2683a822b3",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/lpc.h": {
+   "sha256": "d036f4754c88608c8a25f4677d0e3f5e86c7479a79d5eb44ab6b2b8987cbc819",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/pcm_packing.cpp": {
+   "sha256": "f291fe585576a2d565a9282ce204a703aeb1d680a8174de1697dcf87ab507a38",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/pcm_packing.h": {
+   "sha256": "465d8cc837af644b422f50b29219496faf53874e7183984957158934df7044d4",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/rice_partitions.h": {
+   "sha256": "7a3bc916ebf7ad1e781a0308bd4601472187532fb0b6a5ae8764ec71dfd4bed3",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/subframe_coding.h": {
+   "sha256": "33d75fb10e30ae1e7b253d56d94b90716402a47d4b184553b0c4fcf95b4c6515",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/wrapping_arithmetic.h": {
+   "sha256": "dcbfbeb9b8e9e1f288cb8caa84229196c4352a284630e3ec0b989c77fb476b96",
+   "mode": "100644"
+  },
+  "native/vendor/micro-flac/src/xtensa/lpc_xtensa.h": {
+   "sha256": "73e963090c7cd2364d394527ed4204e73ffa6868dcf29e9517655082e883de13",
+   "mode": "100644"
+  },
   "native/vendor/minimp3.h": {
    "sha256": "57e437c5c1f0e8b243885d3929c8973b5e6c778451e0100ab4251d19915cb3ad",
    "mode": "100644"
@@ -2031,7 +2127,7 @@
    "mode": "100644"
   },
   "tools/build_preview.py": {
-   "sha256": "f06485cc62745c0d4984e581e83f37e78eb0f58bb08d45476bb43a1661cf708c",
+   "sha256": "b49149445bbadb7e65b108237b9acde06a5a96cbc2d234a33700cf41855b1adb",
    "mode": "100644"
   },
   "tools/capture_hero.gd": {
@@ -2059,7 +2155,7 @@
    "mode": "100644"
   },
   "tools/dependencies.lock.json": {
-   "sha256": "2d86d2b295aa68c250a2e3266cf89f90a346b2e2c73575b70ce2eaaa482b19f6",
+   "sha256": "d007e0e9ef53d0057c88a9009dd34bfe706a309743576287ed9bbc457824c49b",
    "mode": "100644"
   },
   "tools/licenses/ArduinoJson-LICENSE.txt": {
@@ -2106,8 +2202,12 @@
    "sha256": "864ed98af16f1dbd77ac31155749a56f1112bff2fe85ff582897d1dfdc86c128",
    "mode": "100644"
   },
+  "tools/test_native_flac_playback.py": {
+   "sha256": "1bd9b2cdfc722b3675f16f2d253ce00ad5b79acf523a4695b44990efdf658058",
+   "mode": "100644"
+  },
   "tools/test_offline_save.py": {
-   "sha256": "f294eb681195a2648c049e904e18a7c40f669d5fcddea25451e229a085813d9b",
+   "sha256": "0ebc72df5ef655da2b906feb1dc6796079a224e8b33512da1e6dac94cc301915",
    "mode": "100644"
   },
   "tools/test_offline_source_tags.py": {

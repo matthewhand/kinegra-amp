@@ -21,7 +21,7 @@ final class OfflineLibraryAdmission {
         for(Map<String,Object> row:slots){
             if(row==null)throw new IOException("Catalog needs repair");
             Object hash=row.get("sha256"),file=row.get("file"),title=row.get("title");
-            if(!(hash instanceof String)||!HASH.matcher((String)hash).matches()||!(file instanceof String)||!(file.equals("import_"+hash+".mp3")||file.equals("import_"+hash+".ogg"))||!(title instanceof String)||((String)title).trim().isEmpty()||((String)title).length()>240||!number(row.get("bytes"),4,OfflineFileImporter.MAX_BYTES)||!(row.get("deleted") instanceof Boolean)||!ids.add((String)hash))throw new IOException("Catalog needs repair");
+            if(!(hash instanceof String)||!HASH.matcher((String)hash).matches()||!(file instanceof String)||!(file.equals("import_"+hash+".mp3")||file.equals("import_"+hash+".ogg")||file.equals("import_"+hash+".flac"))||!(title instanceof String)||((String)title).trim().isEmpty()||((String)title).length()>240||!number(row.get("bytes"),4,OfflineFileImporter.MAX_BYTES)||!(row.get("deleted") instanceof Boolean)||!ids.add((String)hash))throw new IOException("Catalog needs repair");
         }
         return ids;
     }

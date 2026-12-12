@@ -14,7 +14,7 @@ Music Assistant queue-move regressions cover adjacent unbuffered rows, stale ide
 
 TV D-pad regressions cover reachability from Play to the transport, Queue and Settings in normal and large text, visible focus, and returning focus to the invoking control when an overlay closes. Host checks synthesize key events and drain buffered pointer input before traversal; physical remote input remains a device check.
 
-Local-library regressions cover bounded ID3v2.3/2.4, ID3v1 and Vorbis-comment parsing (including UTF-16, lying frame lengths, truncated tags and oversized covers), catalog v1→v2 migration, cover-blob caching and missing-blob recovery, tagged/untagged rows, and the offline copy helper keeping MP3/Ogg tags byte-identical.
+Local-library regressions cover bounded ID3v2.3/2.4, ID3v1 and Vorbis-comment parsing (including UTF-16, lying frame lengths, truncated tags and oversized covers), catalog v1→v2 migration, cover-blob caching and missing-blob recovery, tagged/untagged rows, and the offline copy helper keeping MP3/Ogg/FLAC tags and bytes identical. Native FLAC regressions cover 16/24-bit and multiple rates with generated audio, malformed streams, duration and decoded PCM through the host ABI.
 
 Local crossfade regressions cover the bounded equal-power curve (constant power across the boundary), skip rules (off, Music Assistant sources, manual seeks, last track, tracks shorter than twice the fade), the dedicated versioned preference file, corrupt-file preservation, and Settings reachability at normal and large text. They verify the fade envelope and gain decisions deterministically; a two-stream overlap with ±50 ms timing is not covered yet, and host Dummy audio cannot measure a silence gap.
 

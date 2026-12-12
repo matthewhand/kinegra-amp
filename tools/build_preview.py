@@ -7,6 +7,7 @@ from make_fixtures import make_fixtures
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCES=("godot_codec.c","tegra_codec.c","minimp3_impl.c","stb_vorbis_impl.c")
+CXX_SOURCES=("flac_bridge.cpp","vendor/micro-flac/src/crc.cpp","vendor/micro-flac/src/frame_header.cpp","vendor/micro-flac/src/pcm_packing.cpp","vendor/micro-flac/src/flac_decoder.cpp","vendor/micro-flac/src/decorrelation.cpp","vendor/micro-flac/src/lpc.cpp")
 
 def run(args,env,log=None):
     result=subprocess.run([str(x) for x in args],env=env,capture_output=True,text=True,timeout=120)
@@ -80,6 +81,7 @@ def main():
     parser.add_argument("--source",type=Path,default=ROOT)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--cc",default=os.environ.get("CC","cc"))
+    parser.add_argument("--cxx",default=os.environ.get("CXX","c++"))
     parser.add_argument("--test",action="append",default=[],help="GDScript test relative to app, e.g. tests/test_transport_controls.gd")
     parser.add_argument("--run",action="store_true",help="Open the preview silently after building")
     parser.add_argument("--music-free",action="store_true",help="Keep empty production song/cover arrays; generated files remain test inputs only")
@@ -87,7 +89,7 @@ def main():
     if not godot.is_file():parser.error("Godot executable is missing")
     version=run([godot,"--version"],os.environ).strip()
     if not version.startswith("3.6.3."):parser.error("Godot 3.6.3 is required")
-    for tool in [args.cc,"ffmpeg"]:
+    for tool in [args.cc,args.cxx,"ffmpeg"]:
         if shutil.which(tool) is None:parser.error("Required tool is missing: "+tool)
     for test in args.test:
         if not re.fullmatch(r"tests/[A-Za-z0-9_]+\.gd",test) or not (source/"app"/test).is_file():parser.error("Unknown app test")
@@ -97,7 +99,20 @@ def main():
         env=dict(os.environ,METHEXIS_SOURCE_TEST="1",XDG_DATA_HOME=str(output/"user-data"),XDG_CONFIG_HOME=str(output/"config"),XDG_CACHE_HOME=str(output/"cache"))
         for name in ["user-data","config","cache"]:(output/name).mkdir()
         binary=native/"libtegra_godot_x11.so"
-        run([args.cc,"-std=c11","-O2","-fPIC","-fvisibility=hidden","-Wall","-Wextra","-Werror","-Wno-unused-function","-I"+str(source/"native"),"-I"+str(source/"native/vendor/godot-headers"),"-shared",*[source/"native"/name for name in SOURCES],"-o",binary,"-lm"],env,logs/"codec.log")
+        obj=output/"codec-objects";obj.mkdir()
+        cflags=["-O2","-fPIC","-fvisibility=hidden","-Wall","-Wextra","-Werror","-Wno-unused-function","-I"+str(source/"native"),"-I"+str(source/"native/vendor/godot-headers")]
+        objects=[]
+        for name in SOURCES:
+            target=obj/(name.replace("/","_")+".o")
+            run([args.cc,"-std=c11",*cflags,"-c",source/"native"/name,"-o",target],env,logs/"codec.log")
+            objects.append(target)
+        micro=source/"native"/"vendor"/"micro-flac"
+        cxxflags=["-std=c++17","-O2","-fPIC","-fvisibility=hidden","-DMICRO_FLAC_DISABLE_OGG","-I"+str(micro/"include"),"-I"+str(micro/"src")]
+        for name in CXX_SOURCES:
+            target=obj/(name.replace("/","_")+".o")
+            run([args.cxx,*cxxflags,"-c",source/"native"/name,"-o",target],env,logs/"codec.log")
+            objects.append(target)
+        run([args.cxx,"-shared","-fvisibility=hidden","-o",binary,*objects,"-lm"],env,logs/"codec.log")
         wrapper=[]
         if not os.environ.get("DISPLAY"):
             if not shutil.which("xvfb-run"):raise RuntimeError("DISPLAY or xvfb-run is required")
