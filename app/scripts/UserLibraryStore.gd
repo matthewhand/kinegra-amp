@@ -23,7 +23,7 @@ func _hex(value):
     return true
 
 func _filename(value, digest):
-    return typeof(value) == TYPE_STRING and _hex(digest) and value in ["import_" + digest + ".mp3", "import_" + digest + ".ogg"]
+    return typeof(value) == TYPE_STRING and _hex(digest) and value in ["import_" + digest + ".mp3", "import_" + digest + ".ogg", "import_" + digest + ".flac"]
 
 func _title(value):
     if typeof(value) != TYPE_STRING: return ""
@@ -125,6 +125,7 @@ func _audio_valid(record):
     f.close()
     if size != record.bytes or head.size() < 4: return false
     if record.file.ends_with(".ogg"): return head == PoolByteArray([79,103,103,83])
+    if record.file.ends_with(".flac"): return head == PoolByteArray([102,108,97,67])
     return (head[0] == 73 and head[1] == 68 and head[2] == 51) or (head[0] == 255 and (head[1] & 224) == 224)
 
 func available(index):
@@ -358,6 +359,8 @@ func load_track(index):
     if f.open(directory.plus_file(slots[index].file), File.READ) != OK: return null
     var data = f.get_buffer(f.get_len())
     f.close()
+    if slots[index].file.ends_with(".flac"):
+        return load("res://scripts/NativeFlacLoader.gd").load_file(directory.plus_file(slots[index].file))
     var stream = AudioStreamMP3.new() if slots[index].file.ends_with(".mp3") else AudioStreamOGGVorbis.new()
     stream.data = data
     stream.loop = false

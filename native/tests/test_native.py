@@ -34,7 +34,7 @@ def synth(codec, seconds=0.7, rate=44100):
     args = ["/usr/bin/ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
             "-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}",
             "-ar", str(rate), "-ac", "2", "-f", codec,
-            "-c:a", "libmp3lame" if codec == "mp3" else "libvorbis", "pipe:1"]
+            "-c:a", ("libmp3lame" if codec == "mp3" else "libvorbis" if codec == "ogg" else "flac"), "pipe:1"]
     return subprocess.run(args, check=True, capture_output=True, timeout=10).stdout
 
 
@@ -54,7 +54,7 @@ def read(ctx):
 class NativeCodecTests(unittest.TestCase):
     def test_invalid_codecs(self):
         self.assertFalse(LIB.tm_create(0))
-        self.assertFalse(LIB.tm_create(3))
+        self.assertFalse(LIB.tm_create(4))
 
     def test_mp3_real_audio_fragmentation_and_reset(self):
         data = synth("mp3")
@@ -91,6 +91,53 @@ class NativeCodecTests(unittest.TestCase):
         self.assertEqual(LIB.tm_buffered_input(ctx), 0)
         self.assertEqual(LIB.tm_sample_rate(ctx), 0)
         self.assertEqual(LIB.tm_error(ctx), 0)
+
+    def test_flac_real_audio_16_and_24_bit(self):
+        for extra in ([], ["-sample_fmt", "s32", "-bits_per_raw_sample", "24"]):
+            data = synth("flac")
+            if extra:
+                args = ["/usr/bin/ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
+                        "-f", "lavfi", "-i", "sine=frequency=440:duration=0.7",
+                        "-ar", "44100", "-ac", "2", "-c:a", "flac", *extra, "-f", "flac", "pipe:1"]
+                data = subprocess.run(args, check=True, capture_output=True, timeout=10).stdout
+            ctx = LIB.tm_create(3)
+            self.assertTrue(ctx)
+            self.addCleanup(LIB.tm_destroy, ctx)
+            decoded = []
+            for index in range(0, len(data), 4096):
+                chunk = data[index:index+4096]
+                self.assertEqual(push(ctx, chunk), len(chunk))
+                for _ in range(64):
+                    samples, frames = read(ctx)
+                    if not frames:
+                        break
+                    decoded += samples
+            LIB.tm_finish(ctx)
+            for _ in range(64):
+                samples, frames = read(ctx)
+                if not frames:
+                    break
+                decoded += samples
+            self.assertGreater(len(decoded), 2 * 29000)
+            self.assertEqual(LIB.tm_sample_rate(ctx), 44100)
+            self.assertEqual(LIB.tm_channels(ctx), 2)
+            self.assertEqual(LIB.tm_error(ctx), 0)
+            self.assertGreater(max(abs(v) for v in decoded), 500)
+            LIB.tm_reset(ctx)
+            self.assertEqual(LIB.tm_sample_rate(ctx), 0)
+            self.assertEqual(LIB.tm_error(ctx), 0)
+
+    def test_flac_malformed_stream_rejected(self):
+        ctx = LIB.tm_create(3)
+        self.assertTrue(ctx)
+        self.addCleanup(LIB.tm_destroy, ctx)
+        malformed = b"fLaC" + b"\x80\x00\x00\x22" + b"\0" * 34
+        self.assertEqual(push(ctx, malformed), len(malformed))
+        LIB.tm_finish(ctx)
+        buffer = (C.c_int16 * (MAX_OUTPUT * 2))()
+        result = LIB.tm_pull(ctx, buffer, MAX_OUTPUT)
+        self.assertLess(result, 0)
+        self.assertNotEqual(LIB.tm_error(ctx), 0)
 
     def test_ogg_real_audio_fragmentation(self):
         data = synth("ogg")

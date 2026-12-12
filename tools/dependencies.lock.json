@@ -75,21 +75,6 @@
   "verified_vendored_source": {
     "verified_upstream_blobs": [
       {
-        "path": "native/vendor/minimp3.h",
-        "sha256": "57e437c5c1f0e8b243885d3929c8973b5e6c778451e0100ab4251d19915cb3ad",
-        "upstream": "https://raw.githubusercontent.com/lieff/minimp3/ea99364f61c14656440e8d77e9c233ccf3124633/minimp3.h"
-      },
-      {
-        "path": "native/vendor/stb_vorbis.c",
-        "sha256": "4c7cb2ff1f7011e9d67950446b7eb9ca044f2e464d76bfbb0b84dd2e23e65636",
-        "upstream": "https://raw.githubusercontent.com/nothings/stb/003501f6d7a8668ce8b6d875e34dd97ad0d5d5b5/stb_vorbis.c"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative_api_struct.gen.h",
-        "sha256": "e12a20f3a3805e59e93bde02fbf8b014fa7ca96c55a5d98b8f378720137d9308",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative_api_struct.gen.h"
-      },
-      {
         "path": "native/vendor/godot-headers/LICENSE.md",
         "sha256": "cb62d01ef85fc223c2e7018b4e90ec607bc78f10cecfda600919953dcbe229a5",
         "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/LICENSE.md"
@@ -102,79 +87,19 @@
         "local_modification": "Documentation only: use versioned Godot 3.6 compiling manual in place of retired latest URL. Header source unchanged."
       },
       {
-        "path": "native/vendor/godot-headers/nativescript/godot_nativescript.h",
-        "sha256": "6a584ecedc376319405b2d73afc332a97912bc334f98d44d0ef1a134fced954b",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/nativescript/godot_nativescript.h"
+        "path": "native/vendor/godot-headers/android/godot_android.h",
+        "sha256": "aacf3847fc2bbecde16690f211fb4ac42fe1d58b77c2763f4c1e3ce5c78da04d",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/android/godot_android.h"
       },
       {
-        "path": "native/vendor/godot-headers/pluginscript/godot_pluginscript.h",
-        "sha256": "dce71841f74b7c8ea0bc0407806681da571ef3cae59d339a7da7d975d1e85988",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/pluginscript/godot_pluginscript.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/net/godot_webrtc.h",
-        "sha256": "565813a694775f91c61c65e981ba1c7e1bba42be546be9631955da75d67528a1",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/net/godot_webrtc.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/net/godot_net.h",
-        "sha256": "3461401efcb23a77b1dc511d7a18b6139c5c02fbc8606abf214e97cfab65963c",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/net/godot_net.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/vector3.h",
-        "sha256": "aaa8ba79ca5e2720410c733035c7ea93f880b09bb6c2437468fd4284f9c5fbb9",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/vector3.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/color.h",
-        "sha256": "b7f246e0aa4a8feff74873bca70368eb25a1f2f8a6d97e916faadcb760394a8a",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/color.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/quat.h",
-        "sha256": "579f4402f409f4fac763fb1b67d886bf17e48e76068add03f986eeffaa99a36e",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/quat.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/plane.h",
-        "sha256": "d11e3a17c2239abe6d10c9adef2c96f5cac0ea528874035685584b3e4dd3ef03",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/plane.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/transform.h",
-        "sha256": "f05dce74697aa51efd129c56f3c185c5eba33cbd69ac4834f26ba9211ed4a7b1",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/transform.h"
+        "path": "native/vendor/godot-headers/arvr/godot_arvr.h",
+        "sha256": "8d4b7c2253c03ecba123fd6a64358c010389d7aefd0cdcca282f7de31841a8e3",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/arvr/godot_arvr.h"
       },
       {
         "path": "native/vendor/godot-headers/gdnative/aabb.h",
         "sha256": "218e8183324e6449cdd6bdaa345e4b383d3d3d934a317ace740026d4096bf46a",
         "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/aabb.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/variant.h",
-        "sha256": "ef96930af9ad781bcc7f7174c42aeac7afcec912108fa5d0aa927330e79ec1cf",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/variant.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/rid.h",
-        "sha256": "86d1466b2a414531ae41904950dd93579921b70f43772506b393fbf7ee77143c",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/rid.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/rect2.h",
-        "sha256": "237fdbdaabcbff9877201ef3cf6c2009317fcde85cddf6766323bf39203ef3ef",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/rect2.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/string.h",
-        "sha256": "372982ecb437f02a4d8c57ca1ad573a8954d6378246278dc64d2cd16b61008d6",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/string.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/dictionary.h",
-        "sha256": "33dcd0c2812a8cef1e42b5f6d0ecb688c01e9e18f799d7e94f3a4bb97382ac1c",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/dictionary.h"
       },
       {
         "path": "native/vendor/godot-headers/gdnative/array.h",
@@ -187,24 +112,14 @@
         "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/basis.h"
       },
       {
-        "path": "native/vendor/godot-headers/gdnative/pool_arrays.h",
-        "sha256": "60e0fabc9d155b8a4973df1591b7475e42b0ab11d70572aeddd1011684ba9da8",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/pool_arrays.h"
+        "path": "native/vendor/godot-headers/gdnative/color.h",
+        "sha256": "b7f246e0aa4a8feff74873bca70368eb25a1f2f8a6d97e916faadcb760394a8a",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/color.h"
       },
       {
-        "path": "native/vendor/godot-headers/gdnative/string_name.h",
-        "sha256": "40a2646947233d2be2351a7b257ae0a30ec8cc59106a033d6aef09e027284904",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/string_name.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/transform2d.h",
-        "sha256": "c628ebda7757933604c2a2d7e836f96f154fa01e2c3347b177119e36f73cdfe4",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/transform2d.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/gdnative/node_path.h",
-        "sha256": "d615d079d9f51831f5ed6aab489f189ccf5d20b4de20a3a5d900fca7578ad793",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/node_path.h"
+        "path": "native/vendor/godot-headers/gdnative/dictionary.h",
+        "sha256": "33dcd0c2812a8cef1e42b5f6d0ecb688c01e9e18f799d7e94f3a4bb97382ac1c",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/dictionary.h"
       },
       {
         "path": "native/vendor/godot-headers/gdnative/gdnative.h",
@@ -212,39 +127,74 @@
         "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/gdnative.h"
       },
       {
+        "path": "native/vendor/godot-headers/gdnative/node_path.h",
+        "sha256": "d615d079d9f51831f5ed6aab489f189ccf5d20b4de20a3a5d900fca7578ad793",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/node_path.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/plane.h",
+        "sha256": "d11e3a17c2239abe6d10c9adef2c96f5cac0ea528874035685584b3e4dd3ef03",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/plane.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/pool_arrays.h",
+        "sha256": "60e0fabc9d155b8a4973df1591b7475e42b0ab11d70572aeddd1011684ba9da8",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/pool_arrays.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/quat.h",
+        "sha256": "579f4402f409f4fac763fb1b67d886bf17e48e76068add03f986eeffaa99a36e",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/quat.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/rect2.h",
+        "sha256": "237fdbdaabcbff9877201ef3cf6c2009317fcde85cddf6766323bf39203ef3ef",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/rect2.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/rid.h",
+        "sha256": "86d1466b2a414531ae41904950dd93579921b70f43772506b393fbf7ee77143c",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/rid.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/string.h",
+        "sha256": "372982ecb437f02a4d8c57ca1ad573a8954d6378246278dc64d2cd16b61008d6",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/string.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/string_name.h",
+        "sha256": "40a2646947233d2be2351a7b257ae0a30ec8cc59106a033d6aef09e027284904",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/string_name.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/transform.h",
+        "sha256": "f05dce74697aa51efd129c56f3c185c5eba33cbd69ac4834f26ba9211ed4a7b1",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/transform.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/transform2d.h",
+        "sha256": "c628ebda7757933604c2a2d7e836f96f154fa01e2c3347b177119e36f73cdfe4",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/transform2d.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/gdnative/variant.h",
+        "sha256": "ef96930af9ad781bcc7f7174c42aeac7afcec912108fa5d0aa927330e79ec1cf",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/variant.h"
+      },
+      {
         "path": "native/vendor/godot-headers/gdnative/vector2.h",
         "sha256": "c9f21b82919e6157fe632c18774a927aa40060c31371760c7712a4e70a0337cd",
         "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/vector2.h"
       },
       {
-        "path": "native/vendor/godot-headers/videodecoder/godot_videodecoder.h",
-        "sha256": "ed3e2511afda63629810e8fe5f55838f0205b579faa96eb3b694f48b2f63b338",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/videodecoder/godot_videodecoder.h"
+        "path": "native/vendor/godot-headers/gdnative/vector3.h",
+        "sha256": "aaa8ba79ca5e2720410c733035c7ea93f880b09bb6c2437468fd4284f9c5fbb9",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative/vector3.h"
       },
       {
-        "path": "native/vendor/godot-headers/arvr/godot_arvr.h",
-        "sha256": "8d4b7c2253c03ecba123fd6a64358c010389d7aefd0cdcca282f7de31841a8e3",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/arvr/godot_arvr.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/android/godot_android.h",
-        "sha256": "aacf3847fc2bbecde16690f211fb4ac42fe1d58b77c2763f4c1e3ce5c78da04d",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/android/godot_android.h"
-      },
-      {
-        "path": "native/vendor/godot-headers/images/faq/dllibrary_create_new_resource.png",
-        "sha256": "7bebefcc013838a288cde377b0084fc02fc8fda3e35d2d00deb1b54bb638c884",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/dllibrary_create_new_resource.png"
-      },
-      {
-        "path": "native/vendor/godot-headers/images/faq/dllibrary_create_new_dllibrary.png",
-        "sha256": "cd33274f4f424e2c6c04dc87a5eb6a0a66c2fcd265eef4e3703e87f021b34d51",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/dllibrary_create_new_dllibrary.png"
-      },
-      {
-        "path": "native/vendor/godot-headers/images/faq/dllibrary_save_as_resource.png",
-        "sha256": "1cf37592f710d37577e16715902b0bdd133c5bf209be5d7a661fa23a3d18096a",
-        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/dllibrary_save_as_resource.png"
+        "path": "native/vendor/godot-headers/gdnative_api_struct.gen.h",
+        "sha256": "e12a20f3a3805e59e93bde02fbf8b014fa7ca96c55a5d98b8f378720137d9308",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/gdnative_api_struct.gen.h"
       },
       {
         "path": "native/vendor/godot-headers/images/faq/create_dlscript.png",
@@ -252,9 +202,164 @@
         "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/create_dlscript.png"
       },
       {
+        "path": "native/vendor/godot-headers/images/faq/dllibrary_create_new_dllibrary.png",
+        "sha256": "cd33274f4f424e2c6c04dc87a5eb6a0a66c2fcd265eef4e3703e87f021b34d51",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/dllibrary_create_new_dllibrary.png"
+      },
+      {
+        "path": "native/vendor/godot-headers/images/faq/dllibrary_create_new_resource.png",
+        "sha256": "7bebefcc013838a288cde377b0084fc02fc8fda3e35d2d00deb1b54bb638c884",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/dllibrary_create_new_resource.png"
+      },
+      {
+        "path": "native/vendor/godot-headers/images/faq/dllibrary_save_as_resource.png",
+        "sha256": "1cf37592f710d37577e16715902b0bdd133c5bf209be5d7a661fa23a3d18096a",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/dllibrary_save_as_resource.png"
+      },
+      {
         "path": "native/vendor/godot-headers/images/faq/set_script_dllibrary.png",
         "sha256": "cac5d1215e86c26bdcf0a38bc8e90520bc86ad2cc6125ae124aa4676f0b7766e",
         "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/images/faq/set_script_dllibrary.png"
+      },
+      {
+        "path": "native/vendor/godot-headers/nativescript/godot_nativescript.h",
+        "sha256": "6a584ecedc376319405b2d73afc332a97912bc334f98d44d0ef1a134fced954b",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/nativescript/godot_nativescript.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/net/godot_net.h",
+        "sha256": "3461401efcb23a77b1dc511d7a18b6139c5c02fbc8606abf214e97cfab65963c",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/net/godot_net.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/net/godot_webrtc.h",
+        "sha256": "565813a694775f91c61c65e981ba1c7e1bba42be546be9631955da75d67528a1",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/net/godot_webrtc.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/pluginscript/godot_pluginscript.h",
+        "sha256": "dce71841f74b7c8ea0bc0407806681da571ef3cae59d339a7da7d975d1e85988",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/pluginscript/godot_pluginscript.h"
+      },
+      {
+        "path": "native/vendor/godot-headers/videodecoder/godot_videodecoder.h",
+        "sha256": "ed3e2511afda63629810e8fe5f55838f0205b579faa96eb3b694f48b2f63b338",
+        "upstream": "https://raw.githubusercontent.com/godotengine/godot-headers/9aea2a115dfc6b5b403fd62882f9b872bf5948c1/videodecoder/godot_videodecoder.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/include/micro_flac/flac_decoder.h",
+        "sha256": "12d724be1953c5e195ecd326e6ef978e5eaa093187724868a7259d09eaddd671",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/include/micro_flac/flac_decoder.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/include/micro_flac/pcm_format.h",
+        "sha256": "e496506a2c28e7f5dffdd127de6caa707ffd43544a2e671239f911153f7017f2",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/include/micro_flac/pcm_format.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/alloc.h",
+        "sha256": "6dfd33e3b91d0413eec2b5788cd0b971faa538e5560c44c53b83d571ea2e54f7",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/alloc.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/bit_reader.h",
+        "sha256": "4cfd2ce7ae8c4cd78fe84dbad5c9e1bf9695963579743f4a51c0df1b962cc535",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/bit_reader.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/compiler.h",
+        "sha256": "8111f3f3ecf73d5481da4a817ac8dd14f5ebfdc5ab9d894b5ab7ffd1e3b19255",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/compiler.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/crc.cpp",
+        "sha256": "feade84c686ff702f12b04b2cfbfc0fd25aab9a095cd86da10f3bb9f34526021",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/crc.cpp"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/crc.h",
+        "sha256": "cd6e20bdd469594c32bb77352de8d34c34b5a33caa293db822b6dbf9fd70e8ed",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/crc.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/decorrelation.cpp",
+        "sha256": "ad9f4bad82f76d9e73175e85f2adef5f5fdaf61889ae7430c5ec1907466d475f",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/decorrelation.cpp"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/decorrelation.h",
+        "sha256": "86ae679e5afa8884e4432f0a0abce1874651e6df669bd2cdd975cda2a157391d",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/decorrelation.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/flac_decoder.cpp",
+        "sha256": "da8d09393c14ab66f262584a3dadaa183e765bcbda03c2f72e4b5762f98a7fce",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/flac_decoder.cpp"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/flac_format.h",
+        "sha256": "04e155b131c54358df7024fea349a43fbc0db112d1be146d279e425e78b5a53d",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/flac_format.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/frame_header.cpp",
+        "sha256": "50f508b75db915b4de7252ef754b5f8e896f0399e51d75769349b7b86b7cdfcc",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/frame_header.cpp"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/frame_header.h",
+        "sha256": "c01e10d956e5e02df6fb962cd03dba65a6a55d5f14f740ca000b085c5e891544",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/frame_header.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/lpc.cpp",
+        "sha256": "a9da21fdcc28eb61ffbb951730d752eaa33d2c3a02d01712d84ccf2683a822b3",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/lpc.cpp"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/lpc.h",
+        "sha256": "d036f4754c88608c8a25f4677d0e3f5e86c7479a79d5eb44ab6b2b8987cbc819",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/lpc.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/pcm_packing.cpp",
+        "sha256": "f291fe585576a2d565a9282ce204a703aeb1d680a8174de1697dcf87ab507a38",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/pcm_packing.cpp"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/pcm_packing.h",
+        "sha256": "465d8cc837af644b422f50b29219496faf53874e7183984957158934df7044d4",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/pcm_packing.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/rice_partitions.h",
+        "sha256": "7a3bc916ebf7ad1e781a0308bd4601472187532fb0b6a5ae8764ec71dfd4bed3",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/rice_partitions.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/subframe_coding.h",
+        "sha256": "33d75fb10e30ae1e7b253d56d94b90716402a47d4b184553b0c4fcf95b4c6515",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/subframe_coding.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/wrapping_arithmetic.h",
+        "sha256": "dcbfbeb9b8e9e1f288cb8caa84229196c4352a284630e3ec0b989c77fb476b96",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/wrapping_arithmetic.h"
+      },
+      {
+        "path": "native/vendor/micro-flac/src/xtensa/lpc_xtensa.h",
+        "sha256": "73e963090c7cd2364d394527ed4204e73ffa6868dcf29e9517655082e883de13",
+        "upstream": "https://raw.githubusercontent.com/esphome-libs/micro-flac/f9c27d4d0166021db977d7fc37d205b21d81e9f2/src/xtensa/lpc_xtensa.h"
+      },
+      {
+        "path": "native/vendor/minimp3.h",
+        "sha256": "57e437c5c1f0e8b243885d3929c8973b5e6c778451e0100ab4251d19915cb3ad",
+        "upstream": "https://raw.githubusercontent.com/lieff/minimp3/ea99364f61c14656440e8d77e9c233ccf3124633/minimp3.h"
+      },
+      {
+        "path": "native/vendor/stb_vorbis.c",
+        "sha256": "4c7cb2ff1f7011e9d67950446b7eb9ca044f2e464d76bfbb0b84dd2e23e65636",
+        "upstream": "https://raw.githubusercontent.com/nothings/stb/003501f6d7a8668ce8b6d875e34dd97ad0d5d5b5/stb_vorbis.c"
       }
     ],
     "font_sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",

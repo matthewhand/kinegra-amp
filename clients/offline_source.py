@@ -2,7 +2,7 @@
 """Optional, explicitly started read-only exporter for an owner's local music.
 
 No Music Assistant credentials, discovery, remote URLs or provider downloads.
-MP4/M4A/FLAC/WAV are converted to MP3 on this host, never on the Shield.
+MP4/M4A/WAV are converted to MP3 on this host; FLAC is copied byte-identically.
 """
 import argparse
 import hashlib
@@ -50,18 +50,21 @@ class Source:
             if stat.st_size < 4 or stat.st_size > MAX_BYTES * 8:
                 raise ValueError('Source file exceeds limit')
             identity = hashlib.sha256((relative + ':' + str(stat.st_size) + ':' + str(stat.st_mtime_ns)).encode()).hexdigest()
-            suffix = path.suffix.lower() if path.suffix.lower() in ('.mp3', '.ogg') else '.mp3'
+            suffix = path.suffix.lower()
+            if suffix not in ('.mp3', '.ogg', '.flac'):
+                suffix = '.mp3'
             receipt = self.cache / (identity + '.json')
             if receipt.is_file():
                 value = json.loads(receipt.read_text())
                 candidate = self.cache / value['file']
-                if re.fullmatch(r'[a-f0-9]{64}\.(mp3|ogg)', value['file']) and candidate.is_file() and candidate.stat().st_size == value['bytes']:
+                if re.fullmatch(r'[a-f0-9]{64}\.(mp3|ogg|flac)', value['file']) and candidate.is_file() and candidate.stat().st_size == value['bytes']:
                     return value
             if shutil.disk_usage(self.cache).free < MAX_BYTES + 256 * 1024 * 1024:
                 raise ValueError('Exporter storage is full')
             temporary = self.cache / (identity + '.part' + suffix)
             try:
-                if path.suffix.lower() in ('.mp3', '.ogg'):
+                src_suffix = path.suffix.lower()
+                if src_suffix in ('.mp3', '.ogg', '.flac'):
                     if stat.st_size > MAX_BYTES:
                         raise ValueError('Audio exceeds per-track limit')
                     shutil.copyfile(path, temporary)
@@ -79,7 +82,9 @@ class Source:
                     header = f.read(4)
                     f.seek(0)
                     digest = hashlib.file_digest(f, 'sha256').hexdigest()
-                if suffix == '.ogg' and header != b'OggS' or suffix == '.mp3' and not (header.startswith(b'ID3') or header[0] == 255 and header[1] & 224 == 224):
+                if suffix == '.flac' and not header.startswith(b'fLaC') or \
+                   suffix == '.ogg' and header != b'OggS' or \
+                   suffix == '.mp3' and not (header.startswith(b'ID3') or header[0] == 255 and header[1] & 224 == 224):
                     raise ValueError('Unsupported audio content')
                 name = digest + suffix
                 temporary.replace(self.cache / name)
@@ -148,57 +153,78 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get('Content-Length', '0'))
             if not 2 <= size <= 2048:
                 raise ValueError()
-            body = json.loads(self.rfile.read(size))
-            result = self.server.source.prepare(body.get('path'))
-            self.reply(200, result)
-        except (ValueError, OSError, subprocess.SubprocessError, KeyError, TypeError):
-            self.reply(422, {'error': 'Local audio unavailable, unsupported, too large or conversion failed'})
+            payload = self.rfile.read(size)
+            request = json.loads(payload)
+            if not isinstance(request, dict):
+                raise ValueError()
+        except (json.JSONDecodeError, ValueError):
+            self.reply(400, {'error': 'Invalid request'})
+            return
+        path = request.get('path')
+        if not isinstance(path, str) or len(path) > 1024:
+            self.reply(422, {'error': 'Unsupported local path'})
+            return
+        try:
+            value = self.server.source.prepare(path)
+            self.reply(200, value)
+        except ValueError as error:
+            self.reply(422, {'error': str(error)})
+        except Exception:
+            self.reply(500, {'error': 'Internal error'})
 
     def do_GET(self):
         if not self.authenticated():
             self.reply(403, {'error': 'Access denied'})
             return
-        name = urlsplit(self.path).path.removeprefix('/audio/')
-        if self.path != '/audio/' + name or not re.fullmatch(r'[a-f0-9]{64}\.(mp3|ogg)', name):
-            self.reply(404, {'error': 'Audio unavailable'})
+        if not self.path.startswith('/audio/'):
+            self.reply(404, {'error': 'Not found'})
             return
-        try:
-            with (self.server.source.cache / name).open('rb') as f:
-                size = os.fstat(f.fileno()).st_size
-                if not 4 <= size <= MAX_BYTES:
+        filename = self.path[7:]
+        if not re.fullmatch(r'[a-f0-9]{64}\.(mp3|ogg|flac)', filename):
+            self.reply(404, {'error': 'Not found'})
+            return
+        filepath = self.server.source.cache / filename
+        if not filepath.is_file():
+            self.reply(404, {'error': 'Not found'})
+            return
+        total = filepath.stat().st_size
+        range_header = self.headers.get('Range')
+        start = 0
+        end = total - 1
+        if range_header:
+            try:
+                if not range_header.startswith('bytes='):
                     raise ValueError()
-                ranges = self.headers.get_all('Range') or []
-                start, end = 0, size - 1
-                if ranges:
-                    match = re.fullmatch(r'bytes=([0-9]{1,9})-([0-9]{0,9})', ranges[0]) if len(ranges) == 1 else None
-                    if match:
-                        start = int(match[1])
-                        end = min(int(match[2]), end) if match[2] else end
-                    if not match or not 0 <= start <= end < size:
-                        self.send_response(416)
-                        self.send_header('Content-Range', f'bytes */{size}')
-                        self.send_header('Content-Length', '0')
-                        self.send_header('Cache-Control', 'no-store')
-                        self.end_headers()
-                        return
-                remaining = end - start + 1
-                self.send_response(206 if ranges else 200)
-                self.send_header('Content-Type', 'audio/mpeg' if name.endswith('.mp3') else 'audio/ogg')
-                self.send_header('Content-Length', str(remaining))
-                self.send_header('Accept-Ranges', 'bytes')
-                if ranges:
-                    self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
-                self.send_header('Cache-Control', 'no-store')
-                self.end_headers()
-                f.seek(start)
-                while remaining:
-                    data = f.read(min(remaining, 65536))
-                    if not data:
-                        break
-                    self.wfile.write(data)
-                    remaining -= len(data)
-        except (OSError, ValueError):
-            self.close_connection = True
+                unit = range_header[6:]
+                if '-' not in unit:
+                    raise ValueError()
+                start_str, end_str = unit.split('-', 1)
+                start = int(start_str) if start_str else 0
+                end = int(end_str) if end_str else total - 1
+            except (ValueError, IndexError):
+                self.reply(416, {'error': 'Invalid range'})
+                return
+            if start < 0 or end >= total or start > end:
+                self.reply(416, {'error': 'Invalid range'})
+                return
+            self.send_response(206)
+            self.send_header('Content-Range', f'bytes {start}-{end}/{total}')
+        else:
+            self.send_response(200)
+        self.send_header('Content-Type', 'audio/flac' if filename.endswith('.flac') else ('audio/ogg' if filename.endswith('.ogg') else 'audio/mpeg'))
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(end - start + 1))
+        self.end_headers()
+        with filepath.open('rb') as f:
+            f.seek(start)
+            remaining = end - start + 1
+            while remaining > 0:
+                chunk = f.read(min(65536, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
 
 
 def main():

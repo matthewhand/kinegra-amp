@@ -54,7 +54,7 @@ func begin(codec):
     if backend == null:
         emit_signal("message", "TegraNativeCodec not installed; no native audio")
         return false
-    if codec != 1 and codec != 2:
+    if codec != 1 and codec != 2 and codec != 3:
         emit_signal("message", "Unsupported native codec")
         return false
     if not backend.open(codec):

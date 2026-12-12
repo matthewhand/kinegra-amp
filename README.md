@@ -1,6 +1,6 @@
 # Kinegra Amp
 
-Kinegra Amp is a music player and visualiser for NVIDIA SHIELD. Play your own MP3 or Ogg files without a server, or connect your Music Assistant library. Use the TV remote to play music, manage the queue and switch between artwork and animated scenes.
+Kinegra Amp is a music player and visualiser for NVIDIA SHIELD. Play your own MP3, Ogg or FLAC files without a server, or connect your Music Assistant library. Use the TV remote to play music, manage the queue and switch between artwork and animated scenes.
 
 **[Download the 1.0.19 beta APK](https://github.com/matthewhand/kinegra-amp/releases/download/v1.0.19/KinegraAmp-1.0.19.apk)** · Android 8.0+ · ARM64
 
@@ -10,7 +10,7 @@ Kinegra Amp is a music player and visualiser for NVIDIA SHIELD. Play your own MP
 
 ### Play local files
 
-Open **Offline Library → Import from USB / Internal Storage**, choose your MP3 or Ogg files, then select a track and choose **Play**. Amp starts with an empty library. Imports are copied into Amp. [Offline library guide](docs/OFFLINE-LIBRARY.md)
+Open **Offline Library → Import from USB / Internal Storage**, choose your MP3, Ogg or FLAC files, then select a track and choose **Play**. Amp starts with an empty library. Imports are copied into Amp. [Offline library guide](docs/OFFLINE-LIBRARY.md)
 
 ### Connect Music Assistant
 

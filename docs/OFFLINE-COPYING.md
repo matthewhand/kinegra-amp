@@ -10,7 +10,7 @@ This feature copies your own local files. It does not download subscription-prov
 
 ## Optional file-source helper
 
-Run `clients/offline_source.py` on a host with read access to the same music tree used by Music Assistant’s Local Files provider. The helper is never started automatically by Kinegra Amp. Python 3.11+ is required. Install FFmpeg on that host for M4A/AAC/FLAC/WAV conversion. MP3 and Ogg files are copied directly; other supported files become 192 kb/s MP3. The Shield performs no conversion. FFmpeg is an external tool, distributed under its own license.
+Run `clients/offline_source.py` on a host with read access to the same music tree used by Music Assistant’s Local Files provider. The helper is never started automatically by Kinegra Amp. Python 3.11+ is required. Install FFmpeg on that host for M4A/AAC/WAV conversion. MP3, Ogg and FLAC files are copied directly; FLAC stays byte-identical and is decoded natively by Amp. Other supported files become 192 kb/s MP3. The Shield performs no host-side transcode. FFmpeg is an external tool, distributed under its own license.
 
 Create a private random key file outside your checkout, for example with `umask 077; python3 -c 'import secrets; print(secrets.token_urlsafe(32))' > /path/to/private-source.key`. Run:
 

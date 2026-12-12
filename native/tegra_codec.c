@@ -9,6 +9,15 @@
 #define STB_VORBIS_HEADER_ONLY
 #include "vendor/stb_vorbis.c"
 
+/* Implemented in flac_bridge.cpp against the pinned micro-flac revision. */
+void *tm_flac_create(void);
+void tm_flac_destroy(void *handle);
+void tm_flac_reset(void *handle);
+size_t tm_flac_context_bytes(const void *handle);
+int tm_flac_decode(void *handle, const uint8_t *input, size_t input_len, int eof,
+                   int16_t *pcm, size_t capacity_frames, size_t *consumed,
+                   size_t *frames, int *rate, int *channels, int *error);
+
 struct tm_decoder {
     int codec, error, rate, channels, eof;
     uint8_t input[TM_MAX_COMPRESSED];
@@ -19,6 +28,7 @@ struct tm_decoder {
     stb_vorbis *vorbis;
     uint8_t *vorbis_arena;
     stb_vorbis_alloc alloc;
+    void *flac;
 };
 static void advance(struct tm_decoder *d, size_t consumed) {
     if (consumed > d->filled) { d->error = TM_ERR_DECODE; return; }
@@ -42,7 +52,7 @@ static int16_t clip_float(float value) {
     return (int16_t)(x >= 0.f ? x + 0.5f : x - 0.5f);
 }
 tm_decoder *tm_create(int codec) {
-    if (codec != TM_CODEC_MP3 && codec != TM_CODEC_OGG_VORBIS) return NULL;
+    if (codec != TM_CODEC_MP3 && codec != TM_CODEC_OGG_VORBIS && codec != TM_CODEC_FLAC) return NULL;
     struct tm_decoder *d = (struct tm_decoder *)calloc(1, sizeof(*d));
     if (!d) return NULL;
     d->codec = codec;
@@ -51,6 +61,9 @@ tm_decoder *tm_create(int codec) {
         if (!d->vorbis_arena) { free(d); return NULL; }
         d->alloc.alloc_buffer = (char *)d->vorbis_arena;
         d->alloc.alloc_buffer_length_in_bytes = TM_OGG_ARENA_BYTES;
+    } else if (codec == TM_CODEC_FLAC) {
+        d->flac = tm_flac_create();
+        if (!d->flac) { free(d); return NULL; }
     } else {
         mp3dec_init(&d->mp3);
     }
@@ -59,6 +72,7 @@ tm_decoder *tm_create(int codec) {
 void tm_reset(tm_decoder *d) {
     if (!d) return;
     if (d->vorbis) { stb_vorbis_close(d->vorbis); d->vorbis = NULL; }
+    tm_flac_reset(d->flac);
     d->filled = d->pcm_frames = d->pcm_cursor = 0;
     d->rate = d->channels = d->error = d->eof = 0;
     if (d->codec == TM_CODEC_MP3) mp3dec_init(&d->mp3);
@@ -67,6 +81,7 @@ void tm_finish(tm_decoder *d) { if (d) d->eof = 1; }
 void tm_destroy(tm_decoder *d) {
     if (!d) return;
     tm_reset(d);
+    tm_flac_destroy(d->flac);
     free(d->vorbis_arena);
     free(d);
 }
@@ -163,12 +178,27 @@ static int vorbis_frame(struct tm_decoder *d) {
     }
     return 1;
 }
+static int flac_frame(struct tm_decoder *d) {
+    size_t consumed = 0, frames = 0;
+    int rate = 0, channels = 0, error = 0;
+    if (tm_flac_decode(d->flac, d->input, d->filled, d->eof, d->pcm,
+                       TM_MAX_PCM_FRAMES, &consumed, &frames, &rate, &channels, &error) < 0) {
+        d->error = error ? error : TM_ERR_DECODE;
+        return -1;
+    }
+    if (consumed > d->filled) { d->error = TM_ERR_DECODE; return -1; }
+    if (frames && !valid_format(d, rate, channels)) return -1;
+    if (frames) { d->pcm_frames = frames; d->pcm_cursor = 0; }
+    if (consumed) advance(d, consumed);
+    return frames ? 1 : 0;
+}
 int tm_pull(tm_decoder *d, int16_t *out, size_t capacity_frames) {
     if (!d || !out || !capacity_frames || capacity_frames > TM_MAX_PCM_FRAMES)
         return TM_ERR_ARG;
     if (d->error) return d->error;
     for (int i=0; i<64 && d->pcm_cursor == d->pcm_frames; ++i) {
-        int step = d->codec == TM_CODEC_MP3 ? mp3_frame(d) : vorbis_frame(d);
+        int step = d->codec == TM_CODEC_MP3 ? mp3_frame(d) :
+                   (d->codec == TM_CODEC_OGG_VORBIS ? vorbis_frame(d) : flac_frame(d));
         if (step < 0) return d->error;
         if (step == 0) break;
     }
@@ -193,5 +223,6 @@ size_t tm_buffered_output_frames(const tm_decoder *d) {
 }
 int tm_error(const tm_decoder *d) { return d ? d->error : TM_ERR_ARG; }
 size_t tm_context_bytes(const tm_decoder *d) {
-    return d ? sizeof(*d) + (d->vorbis_arena ? TM_OGG_ARENA_BYTES : 0) : 0;
+    return d ? sizeof(*d) + (d->vorbis_arena ? TM_OGG_ARENA_BYTES : 0) +
+               tm_flac_context_bytes(d->flac) : 0;
 }
