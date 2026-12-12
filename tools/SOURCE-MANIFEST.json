@@ -598,7 +598,7 @@
    "mode": "100644"
   },
   "app/scripts/OfflineMusic.gd": {
-   "sha256": "4b134aa799241fc489201a45a66765899c72bfb33e9f70d026ed83dc66f7b002",
+   "sha256": "d6dd39b53cd44389c8723c02489037cec0f67e01467b23836b860dca30922ecc",
    "mode": "100644"
   },
   "app/scripts/OfflinePcmStaging.gd": {
@@ -1052,6 +1052,10 @@
   },
   "app/tests/test_offline_collection.gd": {
    "sha256": "bbf6015b67f2120d22fc19aba0a815d05c9e1d4d1614f0464e62a6609f1d187f",
+   "mode": "100644"
+  },
+  "app/tests/test_offline_copy_restart.gd": {
+   "sha256": "6702aa931c8a3ce0b4f3dcd05b712baa3440193abf6a7e96fd7dc32bb9a60392",
    "mode": "100644"
   },
   "app/tests/test_offline_hardening.gd": {

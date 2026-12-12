@@ -301,7 +301,7 @@ func available(index):
     return typeof(index) == TYPE_INT and index >= 0 and index < playlists.available_tracks.size() and playlists.available_tracks[index]
 
 func _refresh_availability():
-    var values = sample_store.availability() if sample_store != null else ([true,true,true,true] if OS.get_environment("METHEXIS_SOURCE_TEST") == "1" and SOURCES.size() == 4 else [false,false,false,false])
+    var values = sample_store.availability() if sample_store != null else ([true,true,true,true] if OS.get_environment("METHEXIS_SOURCE_TEST") == "1" else ([true,true,true,true] if SOURCES.size() == 4 else [false,false,false,false]))
     values.append_array(user_library.availability())
     playlists.set_availability(values)
 
