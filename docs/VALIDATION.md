@@ -32,4 +32,6 @@ Webcam avatars consume external body landmarks; no inference model is bundled. H
 
 Bulk offline queue copying is experimental. Temporary errors retry with a limit per track. Interrupted copies retain a checkpoint and verified byte ranges when using the current file-source helper. [Offline copying](OFFLINE-COPYING.md).
 
+The host soak gate uses `python3 tools/soak_preview.py`: the default 20-minute run stays under 20 minutes and a release gate uses `--hours 4`. It cycles local playback, visuals, queue changes and background/foreground on generated media with Dummy audio, samples process RSS after a two-sample warmup and parses frame/state markers from the fixture. The gate fails non-zero on a non-zero Godot exit, RSS growth above 15% after warmup, any stuck-state marker, or more than 5% of sampled frames above 33 ms. Injected `--fault stuck` and `--fault slow` runs plus unit tests for the evaluator prove the gate fails; an allocation-leak sample is covered by `tools/test_soak_preview.py`. Each run writes a JSON artifact and a log under the preview's `soak/` and `logs/` directories. Physical devices, thermal state and webcam stress remain out of scope.
+
 Reports should include app/server versions, device, input method, layout, duration and reproduction steps. Remove credentials, private addresses, access URLs, personalized library data and camera imagery.
