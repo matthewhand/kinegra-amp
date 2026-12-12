@@ -1214,6 +1214,10 @@
    "sha256": "2a920231abaaa659064c2ef7dbbe4838cf1397180dcb6b2c64dd9db810e685e3",
    "mode": "100644"
   },
+  "app/tests/test_soak_mixed_session.gd": {
+   "sha256": "b78a19fb0b0b6f1d5670895390bd8208c01a27816da9127cb5d5e1f0dd672dce",
+   "mode": "100644"
+  },
   "app/tests/test_startup_ui_memory.gd": {
    "sha256": "c819c9ca701d26ebb3b90c92f649cac43ef21b606e8382e6537f976d66bc537b",
    "mode": "100644"
@@ -1387,7 +1391,7 @@
    "mode": "100644"
   },
   "docs/VALIDATION.md": {
-   "sha256": "fdfd03a946c2ef047f8c4aea0f62fb64b4c3800dbad34fe1dd4446cb1fecd4d5",
+   "sha256": "341497ca3553d0661b4c9969d2814df27a7f34b87967d8e2db7c37ecb2e1eff5",
    "mode": "100644"
   },
   "docs/WEB-REMOTE.md": {
@@ -2186,6 +2190,10 @@
    "sha256": "4932992f91430f09d6ce139d96254654e4df5b2b2e000329c99fe99b05d40b62",
    "mode": "100644"
   },
+  "tools/soak_preview.py": {
+   "sha256": "afb735dcf49d64fcb898e0a293082d213f52cde9cd810949d44f91a673c6837a",
+   "mode": "100644"
+  },
   "tools/test_build_preview_errors.py": {
    "sha256": "138e18a54d30f4e3fa4c72b849c5c79e19bafc86765352fadb83df21c29cc752",
    "mode": "100644"
@@ -2212,6 +2220,10 @@
   },
   "tools/test_remote_cli.py": {
    "sha256": "0cae75d7a394435c3e4489b443704e3402d098019636343e8b8b46bf07271be9",
+   "mode": "100644"
+  },
+  "tools/test_soak_preview.py": {
+   "sha256": "fbe02d087556178e1c83a67e2a30e6d63086d1d6b657be9180cefe4b870dbddf",
    "mode": "100644"
   }
  }
