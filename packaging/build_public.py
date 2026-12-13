@@ -122,11 +122,30 @@ def build(source,out,cfg,pins):
     template,plugins=stage_release_aar(cfg,app,source)
     version,code=preset(source,app)
     native=app/'native/bin'; native.mkdir(parents=True)
-    cc=cfg['ndk']/'toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang'
-    run([cc,'-std=c11','-O2','-fPIC','-fvisibility=hidden','-Wall','-Wextra','-Werror','-Wno-unused-function',
-         '-I'+str(source/'native'),'-I'+str(source/'native/vendor/godot-headers'),'-ffile-prefix-map='+str(source)+'=/src/shieldamp','-shared',
-         *[source/'native'/name for name in ['godot_codec.c','tegra_codec.c','minimp3_impl.c','stb_vorbis_impl.c']],
-         '-Wl,-z,max-page-size=16384','-Wl,-z,common-page-size=16384','-o',native/'libtegra_godot_arm64.so','-lm'],env,logs/'codec.log')
+    toolchain=cfg['ndk']/'toolchains/llvm/prebuilt/linux-x86_64/bin'
+    cc=toolchain/'aarch64-linux-android26-clang'
+    cxx=toolchain/'aarch64-linux-android26-clang++'
+    cflags=['-O2','-fPIC','-fvisibility=hidden','-Wall','-Wextra','-Werror','-Wno-unused-function',
+            '-I'+str(source/'native'),'-I'+str(source/'native/vendor/godot-headers'),
+            '-ffile-prefix-map='+str(source)+'=/src/shieldamp']
+    micro=source/'native/vendor/micro-flac'
+    cxxflags=['-std=c++17','-O2','-fPIC','-fvisibility=hidden','-DMICRO_FLAC_DISABLE_OGG',
+              '-I'+str(micro/'include'),'-I'+str(micro/'src'),
+              '-ffile-prefix-map='+str(source)+'=/src/shieldamp']
+    objects=[]
+    for name in ['godot_codec.c','tegra_codec.c','minimp3_impl.c','stb_vorbis_impl.c']:
+        target=out/('codec-'+name.replace('.c','.o'))
+        run([cc,'-std=c11',*cflags,'-c',source/'native'/name,'-o',target],env,logs/'codec.log')
+        objects.append(target)
+    for name in ['flac_bridge.cpp','vendor/micro-flac/src/crc.cpp','vendor/micro-flac/src/frame_header.cpp',
+                 'vendor/micro-flac/src/pcm_packing.cpp','vendor/micro-flac/src/flac_decoder.cpp',
+                 'vendor/micro-flac/src/decorrelation.cpp','vendor/micro-flac/src/lpc.cpp']:
+        target=out/('codec-'+name.replace('/','_').replace('.cpp','.o'))
+        run([cxx,*cxxflags,'-c',source/'native'/name,'-o',target],env,logs/'codec.log')
+        objects.append(target)
+    run([cxx,'-shared','-fvisibility=hidden','-static-libstdc++',
+         '-Wl,-z,max-page-size=16384','-Wl,-z,common-page-size=16384','-o',native/'libtegra_godot_arm64.so',
+         *objects,'-lm'],env,logs/'codec.log')
     cmake=['-DBUILD_EXAMPLES=OFF','-DSENDSPIN_ENABLE_MESSAGE_TRACE=ON','-DSENDSPIN_BUILD_TESTS=OFF','-DSENDSPIN_USE_CCACHE=OFF','-DCMAKE_BUILD_TYPE=Release','-DFETCHCONTENT_FULLY_DISCONNECTED=ON']
     # Clang can retain lambda source names outside file-prefix maps. A line
     # directive changes only the diagnostic/RTTI filename in a fresh export.
