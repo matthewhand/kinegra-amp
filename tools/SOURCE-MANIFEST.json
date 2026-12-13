@@ -1971,7 +1971,7 @@
    "mode": "100644"
   },
   "packaging/build_public.py": {
-   "sha256": "c30becd6da09e9f3268fedf633c5e9ee69f1217f95137cab2f64c3df48339b71",
+   "sha256": "d5ebf894aa6f0008218c57bdd4a0ac59c4529f44e16fef8af5d0f661e62257c0",
    "mode": "100644"
   },
   "packaging/patch_android_tv_manifest.py": {
