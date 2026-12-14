@@ -485,7 +485,7 @@
    "mode": "100644"
   },
   "app/scripts/CrossfadePolicy.gd": {
-   "sha256": "8e2ea31e38d1e1b98e35172ef94276ae187d97992937079d79d21f85fa480f95",
+   "sha256": "3dc04a345dd612859b35c261cf9d715ba76d74c3d0776195fff8be7754765003",
    "mode": "100644"
   },
   "app/scripts/CrossfadeStore.gd": {
@@ -598,7 +598,7 @@
    "mode": "100644"
   },
   "app/scripts/OfflineMusic.gd": {
-   "sha256": "d6dd39b53cd44389c8723c02489037cec0f67e01467b23836b860dca30922ecc",
+   "sha256": "74c8025d87059427a120951478b12931b79ec1bfa4da9eaf8caf83a15a784cc0",
    "mode": "100644"
   },
   "app/scripts/OfflinePcmStaging.gd": {
@@ -843,6 +843,10 @@
   },
   "app/tests/test_credential_lifecycle.gd": {
    "sha256": "45983998da54e219206193535c583be757e66aab8d82fc9811b23c09e0c32cdd",
+   "mode": "100644"
+  },
+  "app/tests/test_crossfade_overlap.gd": {
+   "sha256": "8e1491c997eb410c0831064bdaf77ea609df03c0bf4b77b3efd0dd58f3275644",
    "mode": "100644"
   },
   "app/tests/test_crossfade_policy.gd": {
@@ -1395,7 +1399,7 @@
    "mode": "100644"
   },
   "docs/VALIDATION.md": {
-   "sha256": "341497ca3553d0661b4c9969d2814df27a7f34b87967d8e2db7c37ecb2e1eff5",
+   "sha256": "bed5014d45a100070a56eb21d621709a208a3451403aefe64581374c6363915a",
    "mode": "100644"
   },
   "docs/WEB-REMOTE.md": {

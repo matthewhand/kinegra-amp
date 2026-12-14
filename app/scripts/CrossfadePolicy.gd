@@ -1,7 +1,7 @@
 extends Reference
 # Bounded local-only crossfade policy. Gains are equal-power (constant power
-# through the boundary); this pass fades the outgoing tail and incoming head
-# rather than overlapping two decoders.
+# through the boundary). The player overlaps two decoders; boundary_gain remains
+# the single-player envelope used when no second stream is available.
 const OPTIONS = [0, 2, 4, 6, 8, 10, 12]
 const MAX_SECONDS = 12
 

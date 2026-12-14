@@ -50,6 +50,15 @@ var crossfade_save_ok = true
 var _fade_base_db = -9.0
 var _fade_active = false
 var _fade_suppressed = false
+# True two-stream overlap: the incoming track plays on its own player while
+# the outgoing one drains. Both use the shared Milkdrop bus for volume.
+var next_player = null
+var _overlap_active = false
+var _overlap_index = -1
+var _overlap_seconds = 0.0
+var _overlap_start_position = 0.0
+var _overlap_base_db = 0.0
+var _test_fixture_streams = false  # set only by the overlap host fixture
 var _boundary_in = false
 const BASE_VOLUME_DB = -9.0
 var playlists = preload("res://scripts/LocalPlaylists.gd").new()
@@ -126,6 +135,12 @@ func _ready():
     _fade_base_db = BASE_VOLUME_DB
     add_child(player)
     player.connect("finished", self, "_on_finished")
+    next_player = AudioStreamPlayer.new()
+    next_player.name = "OfflineCrossfadePlayer"
+    next_player.bus = "Milkdrop"
+    next_player.volume_db = BASE_VOLUME_DB
+    add_child(next_player)
+    next_player.connect("finished", self, "_on_finished")
     restore_crossfade()
     # No autoplay. Importing or selecting music never starts it.
     _load_track()
@@ -160,6 +175,51 @@ func _next_fade_index():
             return index
     return playlists.step_track(track_index, 1, true)
 
+# Stream for a local index without changing the selected track. Test mode uses
+# the generated fixture tones so host overlap regressions need no import.
+func _stream_for(index):
+    if not available(index) or _uses_android_file(index):
+        return null
+    if _test_fixture_streams and index < 4:
+        var fixture = load("res://assets/music/track_%02d.ogg" % (index + 1))
+        return fixture.duplicate() if fixture != null else null
+    if index >= 4:
+        return user_library.load_track(index - 4)
+    if sample_store != null:
+        return sample_store.load_track(index)
+    if index < SOURCES.size():
+        var original = load(SOURCES[index])
+        return original.duplicate() if original != null else null
+    return null
+
+func _cancel_overlap():
+    if next_player != null:
+        next_player.stop()
+        next_player.stream = null
+    if _overlap_active and player != null:
+        player.volume_db = _overlap_base_db
+    _overlap_active = false
+    _overlap_index = -1
+    _overlap_seconds = 0.0
+
+func _promote_overlap():
+    if not _overlap_active or next_player == null:
+        return
+    var older = player
+    player = next_player
+    next_player = older
+    next_player.stop()
+    next_player.stream = null
+    next_player.volume_db = _overlap_base_db
+    player.volume_db = _overlap_base_db
+    track_index = _overlap_index
+    _overlap_active = false
+    _overlap_index = -1
+    _overlap_seconds = 0.0
+    _boundary_in = false
+    _advance_on_natural_finish = true
+    emit_signal("track_changed", current_title())
+
 # Combined gain for the local player at a position. Last tracks and manual
 # seeks stay at unity; equal-power fade-in/out applies at audible boundaries.
 func crossfade_gain(position, duration, has_next):
@@ -175,34 +235,51 @@ func crossfade_gain(position, duration, has_next):
     return crossfade_policy.boundary_gain(float(position), seconds, float(duration), fading_out)
 
 func _apply_local_fade():
-    if player == null or player.stream == null or not player.playing or player.stream_paused:
+    if player == null or player.stream == null or next_player == null:
         return
     var seconds = float(crossfade_seconds)
-    var duration = duration_seconds()
-    var position = progress_seconds()
-    var gain = 1.0
-    if seconds > 0.0 and not _fade_suppressed and duration >= seconds * 2.0:
-        # Fade in only when the previous local track actually ended; an
-        # explicit Play after Stop starts at full level.
-        if _boundary_in:
-            if position < seconds:
-                gain = crossfade_policy.boundary_gain(position, seconds, duration, false)
-            else:
-                _boundary_in = false
-        if not _boundary_in:
-            var next = _next_fade_index()
-            var has_next = next >= 0 and not _uses_android_file(next) and get_duration(next) >= seconds * 2
-            if has_next and position + seconds >= duration:
-                gain = crossfade_policy.boundary_gain(position, seconds, duration, true)
-    if gain >= 0.999:
-        if _fade_active:
-            player.volume_db = _fade_base_db
-            _fade_active = false
+    if _overlap_active:
+        if not player.playing or not next_player.playing:
+            if player.stream_paused or next_player.stream_paused:
+                return
+            _promote_overlap()
+            return
+        var elapsed = player.get_playback_position() - _overlap_start_position
+        var mix = crossfade_policy.gains(elapsed / _overlap_seconds)
+        player.volume_db = clamp(_overlap_base_db + linear2db(max(mix.out_gain, 0.0001)), -80.0, 0.0)
+        next_player.volume_db = clamp(_overlap_base_db + linear2db(max(mix.in_gain, 0.0001)), -80.0, 0.0)
+        if elapsed >= _overlap_seconds:
+            _promote_overlap()
         return
-    if not _fade_active:
-        _fade_base_db = player.volume_db
-        _fade_active = true
-    player.volume_db = clamp(_fade_base_db + linear2db(max(gain, 0.0001)), -80.0, 0.0)
+    if not player.playing or player.stream_paused or _fade_suppressed:
+        return
+    var duration = duration_seconds()
+    if seconds <= 0.0 or duration < seconds * 2.0:
+        return
+    var position = progress_seconds()
+    if _boundary_in:
+        if position < seconds:
+            var gain = crossfade_policy.boundary_gain(position, seconds, duration, false)
+            player.volume_db = clamp(_overlap_base_db + linear2db(max(gain, 0.0001)), -80.0, 0.0)
+            return
+        _boundary_in = false
+    if position + seconds < duration:
+        return
+    var next = _next_fade_index()
+    if next < 0 or next == track_index:
+        return
+    var stream = _stream_for(next)
+    if stream == null or stream.get_length() < seconds * 2.0:
+        return
+    _overlap_base_db = player.volume_db
+    next_player.stream = stream
+    next_player.stream.loop = false
+    next_player.volume_db = clamp(_overlap_base_db + linear2db(0.0001), -80.0, 0.0)
+    next_player.play()
+    _overlap_active = true
+    _overlap_index = next
+    _overlap_seconds = seconds
+    _overlap_start_position = position
 
 func _load_track():
     if player == null:
@@ -210,6 +287,7 @@ func _load_track():
     _advance_on_natural_finish = false
     _pending_play_until_ms = 0
     _pending_queue_index = -1
+    _cancel_overlap()
     if _fade_active:
         player.volume_db = _fade_base_db
     _fade_suppressed = false
@@ -217,14 +295,7 @@ func _load_track():
     # Imported Ogg resources loop by default. Never mutate the shared asset.
     # Completion and shuffle/repeat are controlled by this player instead.
     player.stream = null
-    if not available(track_index) or _uses_android_file(track_index): return
-    if track_index >= 4:
-        player.stream = user_library.load_track(track_index - 4)
-    elif sample_store != null:
-        player.stream = sample_store.load_track(track_index)
-    elif track_index < SOURCES.size():
-        var original = load(SOURCES[track_index])
-        if original != null: player.stream = original.duplicate()
+    player.stream = _stream_for(track_index)
     if player.stream != null:
         player.stream.loop = false
 
@@ -474,6 +545,8 @@ func play():
         return _start_native()
     if player == null or player.stream == null:
         return false
+    if _overlap_active and next_player != null and next_player.stream_paused:
+        next_player.stream_paused = false
     if player.playing:
         if player.stream_paused:
             player.stream_paused = false
@@ -523,6 +596,8 @@ func toggle():
         _advance_on_natural_finish = false
         _pending_play_until_ms = 0
         player.stream_paused = true
+        if _overlap_active and next_player != null:
+            next_player.stream_paused = true
         emit_signal("music_state_changed", false)
         return false
     return play()
@@ -539,6 +614,7 @@ func stop():
     _pending_play_until_ms = 0
     _pending_queue_index = -1
     _boundary_in = false
+    _cancel_overlap()
     if player == null:
         return
     player.stop()
@@ -791,10 +867,19 @@ func set_volume(value):
             if bus>=0:
                 AudioServer.set_bus_volume_db(bus,db)
                 player.volume_db=0.0
+                if next_player != null: next_player.volume_db=0.0
             else:
                 player.volume_db=db
+                if next_player != null: next_player.volume_db=db
+            if _overlap_active: _overlap_base_db=player.volume_db
 
 func _on_finished():
+    if _overlap_active:
+        # The overlap owns the boundary; promote the incoming stream rather
+        # than starting a separate next track here.
+        if player == null or not player.playing:
+            _promote_overlap()
+        return
     # Some audio backends surface finished after stop. Never interpret that
     # late event as a natural end-of-track and start new audio.
     if not _advance_on_natural_finish or player == null or player.playing:
@@ -840,6 +925,7 @@ func seek_relative(offset_seconds):
         return false
     var was_paused = player.stream_paused
     var target = clamp(progress_seconds() + delta, 0.0, duration - 0.5)
+    _cancel_overlap()
     player.seek(target)
     player.stream_paused = was_paused
     # A manual seek must not be dressed up as a natural track boundary.
