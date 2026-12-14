@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import hashlib
+import http.client
 import http.server
 import importlib.util
 import json
@@ -77,6 +78,17 @@ def main():
         m4a_request2.add_header('Range','bytes=9-3')
         try:opener.open(m4a_request2,timeout=10);raise AssertionError('invalid range accepted')
         except urllib.error.HTTPError as error:assert error.code==416
+        # Ambiguous and suffix ranges must be rejected, not silently served.
+        for bad_ranges in [['bytes=0-9','bytes=20-29'], ['bytes=-100']]:
+            raw=http.client.HTTPConnection('127.0.0.1',helper.server_port,timeout=10)
+            raw.putrequest('GET','/audio/'+m4a_manifest['file'])
+            raw.putheader('Authorization','Bearer '+key)
+            for bad_range in bad_ranges:raw.putheader('Range',bad_range)
+            raw.endheaders()
+            response=raw.getresponse();response.read()
+            assert response.status==416, (bad_ranges,response.status)
+            assert response.getheader('Content-Range')==f"bytes */{m4a_manifest['bytes']}"
+            raw.close()
         class FaultHelper(module.Handler):
             def do_POST(self):
                 if helper.mode=='transient' and helper.faults.get('prepare',0)==0 and self.authenticated():
