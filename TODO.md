@@ -28,29 +28,41 @@ Target: no area below 4, at least three areas at 5, and no open blocker in [the 
 
 Music Assistant playback is strong; playing your own files is the weaker path.
 
-- [#15 Read local audio tags and embedded artwork at import](https://github.com/matthewhand/kinegra-amp/issues/15)
-- [#16 Add optional crossfade between local tracks](https://github.com/matthewhand/kinegra-amp/issues/16)
+- [#15 Read local audio tags and embedded artwork at import](https://github.com/matthewhand/kinegra-amp/issues/15) — **closed**.
+- [#16 Add optional crossfade between local tracks](https://github.com/matthewhand/kinegra-amp/issues/16) — **closed**: true two-stream overlap with equal-power gains and a measured ±50 ms boundary.
 
-Exit criteria: a USB import is browsable by artist and album, shows duration and cover art, and album playback no longer cuts hard between tracks.
+Exit criterion met on host: a USB import is browsable by artist and album, shows duration and cover art, and album playback no longer cuts hard between tracks.
 
 ## Milestone 2 — Living-room listening
 
-- [#17 Add a sleep timer for TV listening](https://github.com/matthewhand/kinegra-amp/issues/17)
+- [#17 Add a sleep timer for TV listening](https://github.com/matthewhand/kinegra-amp/issues/17) — **closed**.
 
-Exit criteria: the timer is reachable with the remote, works for both playback sources, and leaves the stage in a predictable state.
+Exit criterion met on host: the timer is reachable with the remote, works for both playback sources, and leaves the stage in a predictable state.
 
 ## Milestone 3 — Depth and parity
 
-- [#18 Support Music Assistant queue reordering and paused seek](https://github.com/matthewhand/kinegra-amp/issues/18)
-- [#19 Decode FLAC locally instead of transcoding on the helper host](https://github.com/matthewhand/kinegra-amp/issues/19)
+- [#18 Support Music Assistant queue reordering and paused seek](https://github.com/matthewhand/kinegra-amp/issues/18) — **open**: reordering shipped; pause-preserving seek is blocked by the pinned server API (2.10.7 seek starts playback) and the agreed scope excludes a pending-seek workaround.
+- [#19 Decode FLAC locally instead of transcoding on the helper host](https://github.com/matthewhand/kinegra-amp/issues/19) — **closed**.
 
-Exit criteria: the documented queue gaps are closed behind capability detection, and lossless local files play without a host-side transcode.
+Exit criterion partly met: lossless local files play without a host-side transcode; paused seek remains upstream-blocked.
 
 ## Milestone 4 — Evidence for release
 
-- [#20 Add a host soak gate for long mixed sessions](https://github.com/matthewhand/kinegra-amp/issues/20)
+- [#20 Add a host soak gate for long mixed sessions](https://github.com/matthewhand/kinegra-amp/issues/20) — **closed**: configurable gate with RSS, stuck-state and frame-budget checks plus injected negative fixtures.
 
-Exit criteria: a 4-hour host run produces a repeatable artifact and fails on leaks, stalls or frame-budget regressions.
+Exit criterion met by the gate; a full 4-hour release artifact has not yet been captured on this host.
+
+## Publication readiness snapshot (2026-12-14)
+
+| Area | Score | Evidence / gap |
+| --- | --- | --- |
+| Playback | 4 | FLAC, true crossfade, background playback and a 20-minute mixed soak pass; the opt-in 4-hour release run is not yet recorded. |
+| Library | 5 | Tagged/untagged imports, artwork cache and duration regressions pass. |
+| Control | 4 | D-pad reachability and focus restoration pass for stage, queue, settings and drawer; one legacy seek fixture still assumes focus survives a host-side progress update. |
+| Recovery | 4.5 | Offline copy restart, per-track retry, auth resume and credential recovery regressions pass. |
+| Evidence | 4 | All active host gates pass; a few legacy fixtures written against the retired bundled sample store are stale and are not part of the gate. |
+
+**Overall: about 4.3/5 — publication-ready with caveats, not a 4.5 claim.** To reach 4.5: capture one `--hours 4` soak artifact, refresh the legacy host fixtures, and resolve or formally defer #18. Device playback and click-free crossfade remain SHIELD checks.
 
 ## Out of scope
 
