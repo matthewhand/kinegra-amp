@@ -582,7 +582,7 @@
    "mode": "100644"
   },
   "app/scripts/NativeFlacLoader.gd": {
-   "sha256": "c0807f7fa230b8a36ffcf00988277f68b97b5afd56a8483f646ea7dbf81c25cd",
+   "sha256": "40e022d336b039790cd62ada63e1ee1f1673850898be70e505573f55fcfbd1a7",
    "mode": "100644"
   },
   "app/scripts/NativeHTTPTransport.gd": {
@@ -1031,7 +1031,7 @@
    "mode": "100644"
   },
   "app/tests/test_native_flac_playback.gd": {
-   "sha256": "dd557988fc944c789eba7dfe5a066040c31a75338de9948efe1b9ef5d8ebc552",
+   "sha256": "ad5301837d9be6f61f71b4f1beb7b3da80e2007fe88da93c5af7f0de08b7e683",
    "mode": "100644"
   },
   "app/tests/test_native_http.gd": {
@@ -2207,7 +2207,7 @@
    "mode": "100644"
   },
   "tools/test_native_flac_playback.py": {
-   "sha256": "1bd9b2cdfc722b3675f16f2d253ce00ad5b79acf523a4695b44990efdf658058",
+   "sha256": "7c87f61cf5b6827dacebe8c9948bb1d229acb3e31c81b5898b472b358b06a541",
    "mode": "100644"
   },
   "tools/test_offline_save.py": {

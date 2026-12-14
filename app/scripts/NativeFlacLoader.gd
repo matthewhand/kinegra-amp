@@ -54,6 +54,9 @@ static func load_file(path):
     var stream = AudioStreamSample.new()
     stream.format = AudioStreamSample.FORMAT_16_BITS
     stream.mix_rate = rate
-    stream.stereo = channels == 2
+    # The native bridge always emits interleaved stereo PCM (mono is
+    # duplicated to both channels), so the stream must be marked stereo even
+    # when the source has one channel; otherwise duration and rate are wrong.
+    stream.stereo = true
     stream.data = pcm
     return stream
