@@ -13,11 +13,14 @@ def main():
     parser.add_argument('--godot', required=True)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='kinegra-flac-playback-') as temporary:
-        fixture = Path(temporary) / 'synthetic.flac'
-        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-f', 'lavfi',
-                        '-i', 'sine=frequency=440:duration=0.7', '-ar', '44100',
-                        '-ac', '2', '-c:a', 'flac', str(fixture)], check=True)
-        env = dict(os.environ, FLAC_FIXTURE=str(fixture),
+        stereo = Path(temporary) / 'stereo.flac'
+        mono = Path(temporary) / 'mono.flac'
+        for fixture, channels in [(stereo, '2'), (mono, '1')]:
+            subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-f', 'lavfi',
+                            '-i', 'sine=frequency=440:duration=' + ('0.7' if channels == '2' else '0.5'),
+                            '-ar', '44100', '-ac', channels, '-c:a', 'flac', str(fixture)],
+                           check=True)
+        env = dict(os.environ, FLAC_FIXTURE_STEREO=str(stereo), FLAC_FIXTURE_MONO=str(mono),
                    XDG_DATA_HOME=str(Path(temporary) / 'data'),
                    XDG_CONFIG_HOME=str(Path(temporary) / 'config'),
                    XDG_CACHE_HOME=str(Path(temporary) / 'cache'))
