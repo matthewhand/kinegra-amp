@@ -188,22 +188,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, {'error': 'Not found'})
             return
         total = filepath.stat().st_size
-        range_header = self.headers.get('Range')
+        ranges = self.headers.get_all('Range') or []
         start = 0
         end = total - 1
-        if range_header:
-            try:
-                if not range_header.startswith('bytes='):
-                    raise ValueError()
-                unit = range_header[6:]
-                if '-' not in unit:
-                    raise ValueError()
-                start_str, end_str = unit.split('-', 1)
-                start = int(start_str) if start_str else 0
-                end = int(end_str) if end_str else total - 1
-            except (ValueError, IndexError):
-                self.reply(416, {'error': 'Invalid range'})
+        if ranges:
+            # Ambiguous or suffix ranges are not supported. Never silently
+            # serve the first of several ranges or reinterpret "bytes=-N".
+            match = re.fullmatch(r'bytes=([0-9]{1,9})-([0-9]{0,9})', ranges[0]) if len(ranges) == 1 else None
+            if not match:
+                self.send_response(416)
+                self.send_header('Content-Range', f'bytes */{total}')
+                self.send_header('Content-Length', '0')
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
                 return
+            start = int(match[1])
+            end = min(int(match[2]), end) if match[2] else end
             if start < 0 or end >= total or start > end:
                 self.reply(416, {'error': 'Invalid range'})
                 return

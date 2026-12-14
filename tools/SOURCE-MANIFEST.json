@@ -1335,7 +1335,7 @@
    "mode": "100755"
   },
   "clients/offline_source.py": {
-   "sha256": "04816f30e7610e6ee10fd17dbb892f47121d81f94928b8a607055bd42a2ec044",
+   "sha256": "12e06d979bf7a7c2e3ec84c63ee784d3d97c3fe44ed679fcb95030abffd21cc6",
    "mode": "100755"
   },
   "docs/ARTWORK-AND-FULLSCREEN.md": {
@@ -2211,7 +2211,7 @@
    "mode": "100644"
   },
   "tools/test_offline_save.py": {
-   "sha256": "0ebc72df5ef655da2b906feb1dc6796079a224e8b33512da1e6dac94cc301915",
+   "sha256": "d8a1609b48a7fa8f9c64c76274337ae26356576282bb6c0c6ef955b6348e4e24",
    "mode": "100644"
   },
   "tools/test_offline_source_tags.py": {
