@@ -44,9 +44,7 @@ func reach(start,target):
                 pending.append(next)
     return false
 var ui_ref=null
-var visited=[]
 func navigate(start,target):
-    visited=[start]
     return reach(start,target)
 func _init():
     create_timer(15).connect("timeout",self,"deadline")

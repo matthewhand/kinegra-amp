@@ -54,6 +54,23 @@ def _parse_log(text, result):
             result['stuck_count'] += 1
 
 
+def _stop_soak(proc):
+    if proc.poll() is not None:
+        return
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        proc.wait(timeout=20)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait()
+
+
 def run_soak(hours=0.33, duration_s=None, out_dir=None, fail_fast=False, fault=''):
     root = Path(__file__).resolve().parents[1]
     app = Path(os.environ.get('SOAK_APP') or root / 'build/host-preview/app')
@@ -79,7 +96,7 @@ def run_soak(hours=0.33, duration_s=None, out_dir=None, fail_fast=False, fault='
     rss = []
     with log_file.open('wb') as log:
         proc = subprocess.Popen(cmd, cwd=str(root), env=env, stdout=log,
-                                stderr=subprocess.STDOUT)
+                                stderr=subprocess.STDOUT, start_new_session=True)
         try:
             while time.time() - started < session_s + 15.0 and proc.poll() is None:
                 try:
@@ -90,17 +107,8 @@ def run_soak(hours=0.33, duration_s=None, out_dir=None, fail_fast=False, fault='
                 if fail_fast and 'STUCK_DETECTED' in log_file.read_text(errors='replace'):
                     break
                 time.sleep(5)
-            if proc.poll() is None:
-                proc.send_signal(signal.SIGTERM)
-                try:
-                    proc.wait(timeout=20)
-                except subprocess.TimeoutExpired:
-                    proc.kill()
-                    proc.wait()
-        except KeyboardInterrupt:
-            proc.send_signal(signal.SIGTERM)
-            proc.wait(timeout=20)
-            raise
+        finally:
+            _stop_soak(proc)
     sample = rss[WARMUP_SAMPLES:] if len(rss) > WARMUP_SAMPLES else []
     result = {
         'duration_s': round(time.time() - started, 3),

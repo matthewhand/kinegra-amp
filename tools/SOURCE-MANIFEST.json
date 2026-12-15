@@ -846,7 +846,7 @@
    "mode": "100644"
   },
   "app/tests/test_crossfade_overlap.gd": {
-   "sha256": "8e1491c997eb410c0831064bdaf77ea609df03c0bf4b77b3efd0dd58f3275644",
+   "sha256": "6b3c46491eaaa93afc67df58e74eda2bd5c8cc6681a2cac2261e263b330cf63a",
    "mode": "100644"
   },
   "app/tests/test_crossfade_policy.gd": {
@@ -862,7 +862,7 @@
    "mode": "100644"
   },
   "app/tests/test_drawer_modal_focus.gd": {
-   "sha256": "1ab97c70eb98646f2b906ae4a59bb2a1aed9579d1b396066b207dc756c07bec8",
+   "sha256": "4bb21d100cd748c8a3aeb6c7fd700fe7028f17608578300bc894a05366bcac83",
    "mode": "100644",
    "size": 8582
   },
@@ -1063,7 +1063,7 @@
    "mode": "100644"
   },
   "app/tests/test_offline_copy_restart.gd": {
-   "sha256": "6702aa931c8a3ce0b4f3dcd05b712baa3440193abf6a7e96fd7dc32bb9a60392",
+   "sha256": "69224c14474c3a9f865f8d2f8e7c1561215d5ad36122aa606283e14a32ad64c8",
    "mode": "100644"
   },
   "app/tests/test_offline_hardening.gd": {
@@ -1087,7 +1087,7 @@
    "mode": "100644"
   },
   "app/tests/test_offline_seek.gd": {
-   "sha256": "52ebd5d070cf3d3a37235617e7681f84af4b58b326eb8ae0c4816515c64ef92b",
+   "sha256": "876ffdc0bc09ad8f9dfb610c5fe5080c91c39ab98c23970b91b76b4ea5c197b4",
    "mode": "100644"
   },
   "app/tests/test_offline_shuffle.gd": {
@@ -2203,7 +2203,7 @@
    "mode": "100644"
   },
   "tools/soak_preview.py": {
-   "sha256": "afb735dcf49d64fcb898e0a293082d213f52cde9cd810949d44f91a673c6837a",
+   "sha256": "8369fddd250855c4a835bf15ec8576d21d14e300d91212335a818120b8c01b55",
    "mode": "100644"
   },
   "tools/test_build_preview_errors.py": {
@@ -2235,7 +2235,7 @@
    "mode": "100644"
   },
   "tools/test_soak_preview.py": {
-   "sha256": "fbe02d087556178e1c83a67e2a30e6d63086d1d6b657be9180cefe4b870dbddf",
+   "sha256": "90718806d259c83e5491f0276981ea9a0a910c513dab303af6331caf537b8e18",
    "mode": "100644"
   }
  }
