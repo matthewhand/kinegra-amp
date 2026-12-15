@@ -846,7 +846,7 @@
    "mode": "100644"
   },
   "app/tests/test_crossfade_overlap.gd": {
-   "sha256": "6b3c46491eaaa93afc67df58e74eda2bd5c8cc6681a2cac2261e263b330cf63a",
+   "sha256": "d893cb5df8bc4bf44ea5e8ed7b72886ffedb5337e631fe2c9cdc4d4c20c57efd",
    "mode": "100644"
   },
   "app/tests/test_crossfade_policy.gd": {
@@ -2203,7 +2203,7 @@
    "mode": "100644"
   },
   "tools/soak_preview.py": {
-   "sha256": "8369fddd250855c4a835bf15ec8576d21d14e300d91212335a818120b8c01b55",
+   "sha256": "d8a1482d016c7766f0a5dda858d5ea669e54041d8bc926291a377bc7c8888d4f",
    "mode": "100644"
   },
   "tools/test_build_preview_errors.py": {
@@ -2235,7 +2235,7 @@
    "mode": "100644"
   },
   "tools/test_soak_preview.py": {
-   "sha256": "90718806d259c83e5491f0276981ea9a0a910c513dab303af6331caf537b8e18",
+   "sha256": "f2d4d418d194a3a6ecc0c82c78cf58b4fd8563ef2c8bba423bd470b1cfaf37e1",
    "mode": "100644"
   }
  }

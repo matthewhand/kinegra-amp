@@ -54,21 +54,33 @@ def _parse_log(text, result):
             result['stuck_count'] += 1
 
 
-def _stop_soak(proc):
-    if proc.poll() is not None:
-        return
+def _signal_soak(proc, sig):
     try:
-        os.killpg(proc.pid, signal.SIGTERM)
+        os.killpg(proc.pid, sig)
     except ProcessLookupError:
         pass
+    except PermissionError:
+        proc.send_signal(sig)
+        return False
+    return True
+
+
+def _stop_soak(proc):
+    if proc.poll() is not None:
+        return None
     try:
-        proc.wait(timeout=20)
-    except subprocess.TimeoutExpired:
+        group_signaled = _signal_soak(proc, signal.SIGTERM)
         try:
-            os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        proc.wait()
+            proc.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            group_killed = _signal_soak(proc, signal.SIGKILL)
+            group_signaled = group_signaled and group_killed
+            proc.wait(timeout=5)
+    except (PermissionError, subprocess.TimeoutExpired) as error:
+        return f'Could not reap soak preview {proc.pid}: {error}'
+    if not group_signaled:
+        return f'Permission denied signaling soak preview group {proc.pid}; cleanup of child processes unverified'
+    return None
 
 
 def run_soak(hours=0.33, duration_s=None, out_dir=None, fail_fast=False, fault=''):
@@ -108,7 +120,9 @@ def run_soak(hours=0.33, duration_s=None, out_dir=None, fail_fast=False, fault='
                     break
                 time.sleep(5)
         finally:
-            _stop_soak(proc)
+            cleanup_error = _stop_soak(proc)
+    if cleanup_error:
+        return {'error': cleanup_error}
     sample = rss[WARMUP_SAMPLES:] if len(rss) > WARMUP_SAMPLES else []
     result = {
         'duration_s': round(time.time() - started, 3),

@@ -49,7 +49,30 @@ class SoakShutdownTests(unittest.TestCase):
         self.assertEqual(kill_group.call_args_list, [
             call(proc.pid, signal.SIGTERM), call(proc.pid, signal.SIGKILL),
         ])
-        self.assertEqual(proc.wait.call_args_list, [call(timeout=20), call()])
+        self.assertEqual(proc.wait.call_args_list, [call(timeout=20), call(timeout=5)])
+
+    def test_group_permission_failure_falls_back_to_signaling_leader(self):
+        proc = Mock(pid=1234)
+        proc.poll.return_value = None
+        proc.wait.side_effect = [subprocess.TimeoutExpired('preview', 20), -9]
+
+        with patch.object(soak_preview.os, 'killpg', side_effect=PermissionError):
+            self.assertIn('cleanup of child processes unverified', soak_preview._stop_soak(proc))
+
+        self.assertEqual(proc.send_signal.call_args_list, [
+            call(signal.SIGTERM), call(signal.SIGKILL),
+        ])
+        self.assertEqual(proc.wait.call_args_list, [call(timeout=20), call(timeout=5)])
+
+    def test_leader_permission_failure_returns_diagnostic(self):
+        proc = Mock(pid=1234)
+        proc.poll.return_value = None
+        proc.send_signal.side_effect = PermissionError('permission denied')
+
+        with patch.object(soak_preview.os, 'killpg', side_effect=PermissionError):
+            self.assertIn('Could not reap soak preview 1234', soak_preview._stop_soak(proc))
+
+        proc.wait.assert_not_called()
 
 
 if __name__ == '__main__':

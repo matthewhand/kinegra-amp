@@ -34,7 +34,7 @@ func run():
     var incoming_overlap=0.0
     var both=0
     var power_ok=true
-    var start_silent=true
+    var start_silent=false
     var outgoing=music.player
     var clock_start=OS.get_ticks_msec()
     while OS.get_ticks_msec()-clock_start<5000:
