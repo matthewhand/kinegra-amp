@@ -31,14 +31,15 @@ func run():
     music.player.seek(music.player.stream.get_length()-2.4)
     var started_at=-1.0
     var promoted_at=-1.0
+    var incoming_overlap=0.0
     var both=0
     var power_ok=true
-    var start_silent=true
-    var end_silent=true
-    var elapsed=0.0
-    while elapsed<5.0:
+    var start_silent=false
+    var outgoing=music.player
+    var clock_start=OS.get_ticks_msec()
+    while OS.get_ticks_msec()-clock_start<5000:
         yield(create_timer(0.02),"timeout")
-        elapsed+=0.02
+        var elapsed=(OS.get_ticks_msec()-clock_start)/1000.0
         if music._overlap_active and started_at<0.0:
             started_at=elapsed
             start_silent=music.next_player.volume_db<=-60.0
@@ -48,16 +49,15 @@ func run():
             if abs(power-1.0)>0.02:power_ok=false
         if music.track_index==1 and promoted_at<0.0:
             promoted_at=elapsed
-            end_silent=music.player.volume_db>=-60.0 or music._overlap_active==false
+            incoming_overlap=music.progress_seconds()
             break
     ck(started_at>=0.0,"incoming stream started before boundary")
     ck(promoted_at>started_at,"overlap promoted to incoming track")
-    var overlap=promoted_at-started_at
-    ck(abs(overlap-2.0)<=0.05,"overlap within 50ms of requested fade ("+str(overlap)+"s)")
+    ck(promoted_at>=0.0 and abs(incoming_overlap-2.0)<=0.05,"incoming audio clock reached requested fade within 50ms ("+str(incoming_overlap)+"s)")
     ck(both>=10,"both streams played together")
     ck(power_ok,"equal-power gain through overlap")
     ck(start_silent,"incoming stream starts silent")
-    ck(end_silent,"outgoing stream ends silent")
+    ck(promoted_at>=0.0 and music.next_player==outgoing and not outgoing.playing and outgoing.stream==null,"outgoing stream stopped and released after promotion")
     ck(music.is_playing() and not music._overlap_active,"continuous playback after promotion")
     app._stop_all_music()
     print("CROSSFADE_OVERLAP_FAILURES=",failures.size())

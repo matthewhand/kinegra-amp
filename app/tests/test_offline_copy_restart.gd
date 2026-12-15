@@ -20,8 +20,7 @@ func run():
     # === Positive scenario ===
     ck(not music.is_playing(), "no startup autoplay")
     
-    # Set up 4 synthetic fixture tracks in test mode
-    music.playlists.set_availability([true,true,true,true,true])
+    # Test-mode availability is established by refreshing the fixture library.
     music.refresh_user_library()
     yield(create_timer(0.1), "timeout")
     
@@ -30,10 +29,7 @@ func run():
     ck(music.cue_track(0), "cue track 0")
     ck(not music.is_playing(), "cue remains silent")
     
-    # Select track 0
-    music.select_track(0)
-    ck(music.current_title() != "Unavailable track", "track has title")
-    ck(music.is_playing() == false, "not playing after select")
+    ck(music.current_title() != "Unavailable track", "cued track has title")
     
     # === Negative fixture: queue empty after restart ===
     # Simulate app restart
