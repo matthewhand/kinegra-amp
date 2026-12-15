@@ -569,7 +569,7 @@
    "mode": "100644"
   },
   "app/scripts/MusicFirstUI.gd": {
-   "sha256": "93343bd2512421bf51d36b67c17d3c369061340fa7fb78227eb47e48e622d29d",
+   "sha256": "6547219030f0f9022bd0545888f690b669cc204d8ea480ef52c806a793edb3bf",
    "mode": "100644",
    "size": 127216
   },
@@ -598,7 +598,7 @@
    "mode": "100644"
   },
   "app/scripts/OfflineMusic.gd": {
-   "sha256": "74c8025d87059427a120951478b12931b79ec1bfa4da9eaf8caf83a15a784cc0",
+   "sha256": "231eb2091ac5c8e0517904da9d2743b3376797db6c6b5aa6d857ee1f5a5ec36e",
    "mode": "100644"
   },
   "app/scripts/OfflinePcmStaging.gd": {
@@ -846,7 +846,7 @@
    "mode": "100644"
   },
   "app/tests/test_crossfade_overlap.gd": {
-   "sha256": "d893cb5df8bc4bf44ea5e8ed7b72886ffedb5337e631fe2c9cdc4d4c20c57efd",
+   "sha256": "4ba735f1a311bccf0043fd923b97c0d77820805c0f192349ad867d4dfabe2cf3",
    "mode": "100644"
   },
   "app/tests/test_crossfade_policy.gd": {
@@ -862,7 +862,7 @@
    "mode": "100644"
   },
   "app/tests/test_drawer_modal_focus.gd": {
-   "sha256": "4bb21d100cd748c8a3aeb6c7fd700fe7028f17608578300bc894a05366bcac83",
+   "sha256": "2268ade6ec1b56f48a35baa586c63c2e35868463e60cc5e0c87db0e9df9a5ce3",
    "mode": "100644",
    "size": 8582
   },

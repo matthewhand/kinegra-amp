@@ -447,21 +447,8 @@ func _ready():
     rewind_button.focus_neighbour_right = rewind_button.get_path_to(forward_button)
     forward_button.focus_neighbour_left = forward_button.get_path_to(rewind_button)
 
-    # Explicit TV D-pad focus navigation between header, transport, and options.
-    # Godot 3 vertical movement properties are top/bottom.
-    if settings_button != null and play_button != null:
-        settings_button.focus_neighbour_bottom = settings_button.get_path_to(play_button)
-        play_button.focus_neighbour_top = play_button.get_path_to(settings_button)
-    if queue_button != null and previous_button != null:
-        queue_button.focus_neighbour_bottom = queue_button.get_path_to(previous_button)
-        previous_button.focus_neighbour_top = previous_button.get_path_to(queue_button)
-    if offline_button != null and next_button != null:
-        offline_button.focus_neighbour_bottom = offline_button.get_path_to(next_button)
-        next_button.focus_neighbour_top = next_button.get_path_to(offline_button)
-    if library_button != null and stop_button != null:
-        library_button.focus_neighbour_bottom = library_button.get_path_to(stop_button)
-        stop_button.focus_neighbour_top = stop_button.get_path_to(library_button)
-
+    # Let Godot choose vertical neighbors from the current header and transport
+    # geometry. Both grids wrap as the viewport and text size change.
     # Transport row horizontal navigation.
     if play_button != null and previous_button != null:
         play_button.focus_neighbour_right = play_button.get_path_to(previous_button)
