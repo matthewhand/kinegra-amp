@@ -111,6 +111,16 @@ func run():
         for control in [ui.library_button,ui.offline_button,ui.queue_button,ui.settings_button,ui.play_button,ui.avatar_button,ui.forward_button]:
             var box=control.get_global_rect()
             ck(box.position.x>=0 and box.end.x<=size.x+1 and box.position.y>=0 and box.end.y<=size.y+1,"Stage control fits "+str(size)+": "+control.text+" "+str(box))
+        var portrait=size.y>size.x
+        var hops=[
+            [ui.library_button,ui.fullscreen_button if portrait else ui.previous_button],
+            [ui.settings_button,ui.tv_pause_button if portrait else ui.stop_button]
+        ]
+        for hop in hops:
+            hop[0].grab_focus()
+            tap(KEY_DOWN)
+            Input.flush_buffered_events()
+            ck(hop[1].has_focus(),"Down follows the visible column from "+hop[0].text+" "+str(size))
     for large in [false,true]:
         app._set_large_text(large)
         yield(create_timer(.1),"timeout")

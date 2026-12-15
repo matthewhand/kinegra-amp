@@ -59,6 +59,20 @@ func run():
     ck(start_silent,"incoming stream starts silent")
     ck(promoted_at>=0.0 and music.next_player==outgoing and not outgoing.playing and outgoing.stream==null,"outgoing stream stopped and released after promotion")
     ck(music.is_playing() and not music._overlap_active,"continuous playback after promotion")
+    # Simulate completion without a two-stream overlap. The player level,
+    # not the old overlap level, must be restored after the incoming ramp.
+    music.player.stop()
+    music.player.volume_db=-13.0
+    music._overlap_base_db=-4.0
+    music._on_finished()
+    yield(create_timer(.4),"timeout")
+    ck(music._boundary_in and music._fade_active,"natural boundary fade started")
+    var position=music.progress_seconds()
+    var gain=music.crossfade_policy.boundary_gain(position,2.0,music.duration_seconds(),false)
+    music._apply_local_fade()
+    ck(abs(music.player.volume_db-(-13.0+linear2db(gain)))<1.0,"natural boundary uses the current player level")
+    yield(create_timer(1.9),"timeout")
+    ck(not music._boundary_in and abs(music.player.volume_db+13.0)<.01,"natural fade restores exact player level")
     app._stop_all_music()
     print("CROSSFADE_OVERLAP_FAILURES=",failures.size())
     quit(1 if not failures.empty() else 0)

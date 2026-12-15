@@ -234,6 +234,12 @@ func crossfade_gain(position, duration, has_next):
     var fading_out = float(position) + seconds >= float(duration)
     return crossfade_policy.boundary_gain(float(position), seconds, float(duration), fading_out)
 
+func _finish_boundary_fade():
+    _boundary_in = false
+    if _fade_active:
+        player.volume_db = _fade_base_db
+        _fade_active = false
+
 func _apply_local_fade():
     if player == null or player.stream == null or next_player == null:
         return
@@ -255,14 +261,16 @@ func _apply_local_fade():
         return
     var duration = duration_seconds()
     if seconds <= 0.0 or duration < seconds * 2.0:
+        _finish_boundary_fade()
         return
     var position = progress_seconds()
     if _boundary_in:
         if position < seconds:
             var gain = crossfade_policy.boundary_gain(position, seconds, duration, false)
-            player.volume_db = clamp(_overlap_base_db + linear2db(max(gain, 0.0001)), -80.0, 0.0)
+            _fade_active = true
+            player.volume_db = clamp(_fade_base_db + linear2db(max(gain, 0.0001)), -80.0, 0.0)
             return
-        _boundary_in = false
+        _finish_boundary_fade()
     if position + seconds < duration:
         return
     var next = _next_fade_index()
@@ -613,7 +621,7 @@ func stop():
     _advance_on_natural_finish = false
     _pending_play_until_ms = 0
     _pending_queue_index = -1
-    _boundary_in = false
+    _finish_boundary_fade()
     _cancel_overlap()
     if player == null:
         return
@@ -872,6 +880,7 @@ func set_volume(value):
                 player.volume_db=db
                 if next_player != null: next_player.volume_db=db
             if _overlap_active: _overlap_base_db=player.volume_db
+            if _boundary_in: _fade_base_db=player.volume_db
 
 func _on_finished():
     if _overlap_active:
@@ -885,6 +894,7 @@ func _on_finished():
     if not _advance_on_natural_finish or player == null or player.playing:
         return
     _advance_on_natural_finish = false
+    _fade_base_db = player.volume_db
     _boundary_in = true
     if _play_queued()!=0:
         return
@@ -930,7 +940,5 @@ func seek_relative(offset_seconds):
     player.stream_paused = was_paused
     # A manual seek must not be dressed up as a natural track boundary.
     _fade_suppressed = true
-    if _fade_active:
-        player.volume_db = _fade_base_db
-        _fade_active = false
+    _finish_boundary_fade()
     return player.playing and player.stream_paused == was_paused
