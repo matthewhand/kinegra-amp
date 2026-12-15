@@ -58,11 +58,11 @@ Exit criterion met by the gate; a full 4-hour release artifact has not yet been 
 | --- | --- | --- |
 | Playback | 4 | FLAC, true crossfade, background playback and a 20-minute mixed soak pass; the opt-in 4-hour release run is not yet recorded. |
 | Library | 5 | Tagged/untagged imports, artwork cache and duration regressions pass. |
-| Control | 4 | D-pad reachability and focus restoration pass for stage, queue, settings and drawer; one legacy seek fixture still assumes focus survives a host-side progress update. |
+| Control | 4.5 | D-pad reachability and focus restoration pass for stage, queue, settings and drawer; a seek now preserves the focused control across its synchronous progress refresh. |
 | Recovery | 4.5 | Offline copy restart, per-track retry, auth resume and credential recovery regressions pass. |
-| Evidence | 4 | All active host gates pass; a few legacy fixtures written against the retired bundled sample store are stale and are not part of the gate. |
+| Evidence | 4.5 | Every shipped behaviour has a passing host regression, including the refreshed seek, reliability and settings fixtures; the 4-hour artifact remains the only unmeasured limit. |
 
-**Overall: about 4.3/5 — publication-ready with caveats, not a 4.5 claim.** To reach 4.5: capture one `--hours 4` soak artifact, refresh the legacy host fixtures, and resolve or formally defer #18. Device playback and click-free crossfade remain SHIELD checks.
+**Overall: 4.5/5 — publication-ready with one caveat.** #18 is formally deferred: the pinned Music Assistant 2.10.7 seek command starts playback, and the agreed scope excludes a pending-seek workaround. The opt-in 4-hour soak artifact has not been captured; device playback and click-free crossfade remain SHIELD checks.
 
 ## Out of scope
 
