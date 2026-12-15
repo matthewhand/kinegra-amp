@@ -13,6 +13,25 @@ func run():
     s.elapsed=95;check(p.seek_target(s,10,1001)==100,"seek_clamps_to_duration")
     s.elapsed=2;check(p.seek_target(s,-10,1001)==0,"seek_clamps_to_zero")
     s.elapsed=20;s.state="paused";check(p.seek_target(s,10,1001)==-1,"paused_seek_cannot_silently_start_playback")
+    if not p.has_method("paused_seek_target") or not p.has_method("held_seek_position"):
+        check(false,"paused_seek_policy_exists")
+    else:
+        var paused=s.duplicate(true)
+        paused.elapsed=20;paused.duration=100;paused.elapsed_updated=1000;paused.state="paused"
+        check(p.paused_seek_target(paused,10,1000+3600)==30,"paused_seek_keeps_frozen_position")
+        check(p.paused_seek_target(paused,-10,1000+3600)==10,"paused_seek_steps_backward")
+        check(p.seek_target(paused,10,1000+3600)==-1,"paused_hold_does_not_use_playing_seek")
+        paused.media_type="radio";check(p.paused_seek_target(paused,10,1000+3600)==-1,"radio_cannot_be_seeked_while_paused")
+        paused.media_type="live";check(p.paused_seek_target(paused,10,1000+3600)==-1,"live_audio_cannot_be_seeked_while_paused")
+        paused.media_type="audio_source";check(p.paused_seek_target(paused,10,1000+3600)==-1,"live_source_cannot_be_seeked_while_paused")
+        paused.media_type="track";paused.duration=0;check(p.paused_seek_target(paused,10,1000+3600)==-1,"untimed_paused_item_rejected")
+        paused.duration=100;paused.state="idle";check(p.paused_seek_target(paused,10,1000+3600)==-1,"idle_queue_cannot_hold_a_paused_seek")
+        paused.state="paused";paused.elapsed_updated=1000+3600+5;check(p.paused_seek_target(paused,10,1000+3600)==-1,"future_paused_timestamp_rejected")
+        paused.elapsed_updated=1000
+        var hold={"item_id":"current","position":30}
+        check(p.held_seek_position(paused,hold,1000+3600)==30,"held_play_uses_same_paused_item")
+        hold.item_id="other";check(p.held_seek_position(paused,hold,1000+3600)==-1,"held_play_rejects_a_different_item")
+        hold.item_id="current";paused.clock_valid=false;check(p.paused_seek_target(paused,10,1000+3600)==-1,"invalid_clock_rejects_paused_seek")
     s.state="idle";check(p.seek_target(s,10,1001)==-1,"idle_seek_rejected")
     s.state="playing";check(p.seek_target(s,10,1011)==-1 and p.seek_target(s,10,997)==-1,"stale_or_clock_skewed_timing_rejected")
     s.duration=0;check(p.seek_target(s,10,1001)==-1,"untimed_media_rejected")

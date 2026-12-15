@@ -27,7 +27,11 @@ func run():
     var mode=OS.get_environment("EDIT_MODE")
     var action="seek_backward" if mode=="seek-backward" else ("clear" if mode.begins_with("clear") else ("remove" if mode.begins_with("remove") or mode=="owner-change-remove" else "seek_forward"))
     var item="future-2" if not mode in ["remove-current","remove-buffered","remove-missing"] else ("current" if mode=="remove-current" else ("buffered" if mode=="remove-buffered" else "missing"))
-    if not request.begin(host,facade,OS.get_environment("EDIT_URL"),"synthetic-credential",true,action,item):
+    var argument=item
+    if mode.begins_with("play-held"):
+        action="play"
+        argument={"item_id":"other" if mode=="play-held-other" else "current","position":30}
+    if not request.begin(host,facade,OS.get_environment("EDIT_URL"),"synthetic-credential",true,action,argument):
         print("EDIT_BEGIN_FAILED")
         quit(1)
         return

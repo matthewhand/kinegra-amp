@@ -14,7 +14,7 @@ Kinegra Amp uses Godot 3.6.3/GLES2, GDScript, native audio adapters and an Andro
 
 ## Playback and visuals
 
-Music Assistant streaming uses the native Sendspin adapter and the in-app output. Local MP3/Ogg files use Godot streams; FLAC files are decoded by the pinned native micro-flac decoder into a bounded AudioStreamWAV. Neither needs a separate Python codec bridge. The server owns its streaming queue and playback position. Collection snapshots are bounded to 2,000 tracks and 2 MiB. Queue reordering is enabled for verified API schema 65. Paused and radio seeking remain unavailable; the pinned server’s seek command starts playback.
+Music Assistant streaming uses the native Sendspin adapter and the in-app output. Local MP3/Ogg files use Godot streams; FLAC files are decoded by the pinned native micro-flac decoder into a bounded AudioStreamWAV. Neither needs a separate Python codec bridge. The server owns its streaming queue and playback position. Collection snapshots are bounded to 2,000 tracks and 2 MiB. Queue reordering is enabled for verified API schema 65. While playback is paused, a ±10 second target is held on this device and sent only when Play is pressed, because the pinned server’s seek command starts playback. Live, radio and untimed items are rejected. The server timeline is not shown as moved until that Play is acknowledged.
 
 Visuals use frame timing, buffer health, current-process CPU time and Android thermal state. Optional webcam avatars consume Kinegra Cam landmarks. Tracking and gestures remain experimental; see [webcam setup](WEBCAM-GESTURES.md).
 

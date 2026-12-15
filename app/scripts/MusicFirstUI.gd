@@ -1829,14 +1829,16 @@ func _sync_transport():
     TransportStyle.apply(play_button,active)
     if app.ma_panel!=null: app.ma_panel.set_playback_active(active and tv)
     var seekable=app._tv_seek_available() if tv else true
-    rewind_button.disabled=not seekable
-    forward_button.disabled=not seekable
-    rewind_button.visible=not tv or seekable
-    forward_button.visible=not tv or seekable
+    var paused_seek=tv and app._tv_paused_seek_available()
+    var show_seek=seekable or paused_seek
+    rewind_button.disabled=not show_seek
+    forward_button.disabled=not show_seek
+    rewind_button.visible=not tv or show_seek
+    forward_button.visible=not tv or show_seek
     progress_stack.visible=root.rect_size.x>=800.0 and (not tv or _current_tv_metadata().get("timeline",false))
     playback_progress.visible=progress_stack.visible
     buffered_progress.visible=progress_stack.visible
-    timeline_row.visible=not tv or seekable or _current_tv_metadata().get("timeline",false) or (buffer_label!=null and buffer_label.visible)
+    timeline_row.visible=not tv or show_seek or _current_tv_metadata().get("timeline",false) or (buffer_label!=null and buffer_label.visible)
     if tv_queue_label!=null and not tv: tv_queue_label.hide()
 
 func show_tv_queue_snapshot(snapshot):
@@ -2016,6 +2018,7 @@ func _seek_direction(seconds):
         return
     if _tv_mode():
         if app._tv_seek_available():app._sendspin_command("seek_backward" if seconds<0 else "seek_forward")
+        elif str(app.tv_queue_timing.get("state",""))=="paused":app.hold_paused_seek(-10 if seconds<0.0 else 10)
         else:show_status("SEEK NEEDS FRESH PLAYING TRACK TIMING")
         return
     if playback_context!="offline":

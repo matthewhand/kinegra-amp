@@ -125,6 +125,7 @@ var light_shader_material = null
 var visuals_enabled = true
 var visual_quality_level = -1
 var pending_queue_resume={}
+var paused_seek_hold={}
 var playback_recovery=preload("res://scripts/PlaybackRecovery.gd").new()
 var recovery_restarting=false
 var recovery_client_id=""
@@ -283,7 +284,7 @@ func _play_music_assistant():
 			music_ui.show_status("CONNECT YOUR MUSIC LIBRARY")
 			return false
 	if not _sendspin_controls().empty() and ma_panel.sendspin_paired:
-		return _sendspin_command("play")
+		return _dispatch_held_play()
 	pending_queue_resume={"epoch":ma_panel.catalog.epoch,"origin":ma_panel._credential_endpoint(),"deadline":OS.get_ticks_msec()+150000,"recovery":recovery_restarting}
 	_prepare_stream_visuals()
 	music_ui.show_status("PREPARING PLAYBACK…")
@@ -328,7 +329,7 @@ func _continue_queue_resume():
 	# An asynchronous recovery resume keeps the current retry budget.
 	recovery_restarting=pending_queue_resume.recovery
 	pending_queue_resume.clear()
-	var started=_sendspin_command("play")
+	var started=_dispatch_held_play()
 	recovery_restarting=false
 	if started:
 		music_ui._close_library()
@@ -1837,6 +1838,8 @@ func _request_tv_queue(command,argument=null):
 			_watch_tv_audio(command!="play")
 			music_ui._refresh_tv_presentation()
 			if tv_queue_timer!=null: tv_queue_timer.start(0.25)
+	if started and command in ["stop","next","previous","clear","seek_backward","seek_forward"]:
+		paused_seek_hold.clear()
 	return started
 func _on_tv_queue_result(ok,action,snapshot,detail,operation):
 	if operation!=tv_queue_request: return
@@ -1873,6 +1876,7 @@ func _on_tv_queue_result(ok,action,snapshot,detail,operation):
 	if ok and action=="read":
 		tv_queue_timing=snapshot.duplicate(true)
 		tv_queue_timing_read_at=OS.get_ticks_msec()
+		_release_stale_paused_seek(snapshot)
 	if action=="read":
 		if ok:
 			tv_queue_state=str(snapshot.get("state",""))
@@ -1905,6 +1909,44 @@ func _start_pending_tv_preview(session):
 	if not _request_tv_queue("items"):
 		music_ui.show_tv_queue_items([],false,"QUEUE UNAVAILABLE / RETRY")
 
+func _paused_seek_message(snapshot):
+	if typeof(snapshot)!=TYPE_DICTIONARY:return "PAUSED SEEK NEEDS A FRESH PAUSED TRACK"
+	if str(snapshot.get("media_type","")) in ["radio","live","audio_source"]:return "LIVE OR RADIO AUDIO CANNOT BE SEEKED"
+	if str(snapshot.get("state",""))!="paused":return "PAUSED SEEK IS ONLY AVAILABLE WHILE PAUSED"
+	var duration=snapshot.get("duration")
+	if not tv_queue_policy._number(duration,1,tv_queue_policy.MAX_SECONDS):return "THIS ITEM HAS NO DURATION TO SEEK"
+	return "PAUSED SEEK NEEDS A FRESH PAUSED TRACK"
+func hold_paused_seek_at(snapshot, delta):
+	if not delta in [-10,0,10]:return {"ok":false,"message":"PAUSED SEEK NEEDS A FRESH PAUSED TRACK"}
+	var basis=snapshot
+	if typeof(snapshot)==TYPE_DICTIONARY and not paused_seek_hold.empty() and str(paused_seek_hold.get("item_id",""))==str(snapshot.get("current_id","")):
+		basis=snapshot.duplicate(true)
+		basis["elapsed"]=int(paused_seek_hold.get("position",0))
+	var position=tv_queue_policy.paused_seek_target(basis,delta,OS.get_unix_time(),OS.get_ticks_msec())
+	if position<0:return {"ok":false,"message":_paused_seek_message(snapshot)}
+	paused_seek_hold={"item_id":str(snapshot.get("current_id","")),"position":position}
+	return {"ok":true,"position":position,"item_id":paused_seek_hold.item_id}
+func hold_paused_seek(delta):
+	var age=OS.get_ticks_msec()-tv_queue_timing_read_at
+	if age<0 or age>5000:
+		if music_ui!=null:music_ui.show_status("PAUSED SEEK NEEDS A FRESH PAUSED TRACK")
+		return false
+	var applied=hold_paused_seek_at(tv_queue_timing,delta)
+	if music_ui!=null:music_ui.show_status("PAUSED SEEK HELD / PRESS PLAY" if applied.get("ok") else applied.get("message","PAUSED SEEK NEEDS A FRESH PAUSED TRACK"))
+	return applied.get("ok")==true
+func _tv_paused_seek_available():
+	var age=OS.get_ticks_msec()-tv_queue_timing_read_at
+	return _queue_controls_available() and age>=0 and age<=5000 and tv_queue_policy.paused_seek_target(tv_queue_timing,0,OS.get_unix_time(),OS.get_ticks_msec())>=0
+func _release_stale_paused_seek(snapshot):
+	if paused_seek_hold.empty() or typeof(snapshot)!=TYPE_DICTIONARY:return
+	if str(paused_seek_hold.get("item_id",""))!=str(snapshot.get("current_id","")) or str(snapshot.get("state",""))!="paused":
+		paused_seek_hold.clear()
+func _dispatch_held_play():
+	if paused_seek_hold.empty():return _sendspin_command("play")
+	var hold=paused_seek_hold.duplicate(true)
+	var started=_sendspin_command("play",hold)
+	if started:paused_seek_hold.clear()
+	return started
 func _tv_seek_available():
 	var age=OS.get_ticks_msec()-tv_queue_timing_read_at
 	return _queue_controls_available() and age>=0 and age<=5000 and tv_queue_policy.seek_target(tv_queue_timing,0,OS.get_unix_time(),OS.get_ticks_msec())>=0

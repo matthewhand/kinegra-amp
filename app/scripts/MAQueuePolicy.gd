@@ -49,8 +49,49 @@ func http_clock(headers,received_ms,roundtrip_ms):
         if roundtrip.get(key)!=value[key]:return invalid
     if ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][int(roundtrip.weekday)]!=match_date.get_string(1):return invalid
     return {"clock_valid":true,"server_time":epoch,"clock_received_ms":int(received_ms),"clock_rtt_ms":int(roundtrip_ms)}
+func seekable_item(snapshot):
+    if typeof(snapshot)!=TYPE_DICTIONARY:return false
+    return not str(snapshot.get("media_type","")) in ["radio","live","audio_source"]
+func _paused_clock_fresh(snapshot, now_unix, now_monotonic):
+    # A pause freezes elapsed. Reject a future timestamp or a stale HTTP read,
+    # and do not add wall-clock age to the held position.
+    if snapshot.has("clock_valid") and snapshot.get("clock_valid")!=true:return false
+    var updated=snapshot.get("elapsed_updated",null)
+    if snapshot.has("server_time") or snapshot.has("clock_received_ms"):
+        var server_time=snapshot.get("server_time")
+        var received=snapshot.get("clock_received_ms")
+        var roundtrip_ms=snapshot.get("clock_rtt_ms")
+        if not _number(server_time,1,20000000000) or not _number(received,0,20000000000000) or not _number(now_monotonic,0,20000000000000) or not _number(roundtrip_ms,0,2000):return false
+        var since_received=float(now_monotonic)-float(received)
+        if since_received<0 or since_received>5000:return false
+        if updated!=null:
+            if not _number(updated,1,20000000000):return false
+            if float(updated)-(float(server_time)+since_received/1000.0)>2.0:return false
+        return true
+    if not _number(now_unix,1,20000000000):return false
+    if updated==null:return true
+    if not _number(updated,1,20000000000):return false
+    return float(updated)-float(now_unix)<=2.0
+func paused_seek_target(snapshot, delta, now_unix, now_monotonic=-1):
+    if typeof(snapshot)!=TYPE_DICTIONARY or not delta in [-10,0,10]:return -1
+    if not seekable_item(snapshot):return -1
+    if snapshot.get("active")!=true or snapshot.get("state")!="paused" or not item_id(snapshot.get("current_id")):return -1
+    var duration=snapshot.get("duration")
+    var elapsed=snapshot.get("elapsed")
+    if not _number(duration,1,MAX_SECONDS) or not _number(elapsed,0,float(duration)):return -1
+    if not _paused_clock_fresh(snapshot, now_unix, now_monotonic):return -1
+    return int(clamp(float(elapsed)+float(delta),0.0,float(duration)))
+func held_seek_position(snapshot, hold, now_unix, now_monotonic=-1):
+    if typeof(snapshot)!=TYPE_DICTIONARY or typeof(hold)!=TYPE_DICTIONARY:return -1
+    if not item_id(hold.get("item_id")) or hold.get("item_id")!=snapshot.get("current_id"):return -1
+    if paused_seek_target(snapshot,0,now_unix,now_monotonic)<0:return -1
+    var position=hold.get("position")
+    var duration=float(snapshot.get("duration"))
+    if typeof(position)!=TYPE_INT or position<0 or float(position)>duration:return -1
+    return position
 func seek_target(snapshot,delta,now_unix,now_monotonic=-1):
     if typeof(snapshot)!=TYPE_DICTIONARY or not delta in [-10,0,10]:return -1
+    if not seekable_item(snapshot):return -1
     if snapshot.get("active")!=true or snapshot.get("state")!="playing" or not item_id(snapshot.get("current_id")):return -1
     var duration=snapshot.get("duration")
     var elapsed=snapshot.get("elapsed")

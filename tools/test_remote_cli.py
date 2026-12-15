@@ -67,6 +67,13 @@ class RemoteTests(unittest.TestCase):
         code,out,err=self.run_cli('add','--page-id','7','--item','2','--request-id','synthetic-action-001')
         self.assertEqual(code,0,err);writes=[r for r in self.server.seen if r[0]=='POST'];self.assertEqual(len(writes),1)
         self.assertEqual(writes[0][2],{'page_id':7,'item':2,'request_id':'synthetic-action-001'})
+    def test_queue_seek_holds_direction_without_a_server_player(self):
+        args=['queue-seek','--queue-id','7','--direction','forward','--request-id','synthetic-seek-001']
+        code,out,err=self.run_cli(*args,key='');self.assertEqual(code,2,err)
+        self.assertFalse(any(r[0]=='POST' for r in self.server.seen))
+        code,out,err=self.run_cli(*args);self.assertEqual(code,0,err)
+        writes=[(method,path,body) for method,path,body,_ in self.server.seen if method=='POST']
+        self.assertEqual(writes,[('POST','/api/queue/seek',{'queue_id':7,'direction':'forward','request_id':'synthetic-seek-001'})])
     def test_queue_move_uses_snapshot_and_row_handles(self):
         args=['queue-move','--queue-id','7','--item','2','--direction','down','--request-id','synthetic-move-001']
         code,out,err=self.run_cli(*args,key='');self.assertEqual(code,2,err)

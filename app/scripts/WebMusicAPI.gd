@@ -42,18 +42,21 @@ func route(method,path,value):
     elif path=="/api/queue/add-page":kind="add_page"
     elif path=="/api/queue/refresh":kind="queue"
     elif path=="/api/queue/move":kind="move"
+    elif path=="/api/queue/seek":kind="paused_seek"
     else:return _error("Unknown route",404)
     var allowed=["kind","search","offset"] if kind=="browse" else (["page_id","offset","search"] if kind=="page" else (["page_id","item","request_id"] if kind in ["open","play","add"] else (["page_id","request_id"] if kind=="add_page" else [])))
     if kind=="move":allowed=["queue_id","item","direction","request_id"]
+    if kind=="paused_seek":allowed=["queue_id","direction","request_id"]
     if not _valid_shape(value,allowed):return _error("Invalid request fields",400)
     var request_id=str(value.get("request_id",""))
-    if kind in ["add","add_page","play","move"]:
+    if kind in ["add","add_page","play","move","paused_seek"]:
         var valid=RegEx.new();valid.compile("^[A-Za-z0-9_-]{8,64}$")
         if valid.search(request_id)==null:return _error("A unique request_id is required",400)
         for id in jobs:
             if jobs[id].get("request_id")==request_id:
                 if jobs[id].get("fingerprint")!=to_json([kind,value]):return _error("Request ID already used for another action",409)
                 return _reply(202,{"operation":id,"state":"loading"})
+    if kind=="paused_seek":return _hold_paused_seek(value,request_id)
     if not active.empty():return _error("A music request is still in progress. Wait for its result.")
     if not _prepare_catalog():return _error("Connect your Music Assistant library in Kinegra Amp Settings first.")
     var item={}
@@ -108,6 +111,25 @@ func route(method,path,value):
         started=catalog.album_items() if item.media_type=="album" else catalog.playlist_items()
     else:started=_prepare_playback()
     if not started and not active.empty():_finish(false,{},"The request could not start. Check the library/playback connection.")
+    return _reply(202,{"operation":id,"state":"loading"})
+
+func _hold_paused_seek(value,request_id):
+    var direction=str(value.get("direction",""))
+    if not direction in ["back","forward"]:return _error("Invalid paused seek",400)
+    if not active.empty():return _error("A music request is still in progress. Wait for its result.")
+    if app==null or queue_view.empty() or value.get("queue_id")!=queue_view.id or queue_view.facade!=app.sendspin_facade or queue_view.client!=app._sendspin_controls().get("client_id"):
+        return _error("Queue changed. Refresh Queue before seeking.")
+    var applied=app.hold_paused_seek_at(queue_view.snapshot,-10 if direction=="back" else 10)
+    var ok=typeof(applied)==TYPE_DICTIONARY and applied.get("ok")==true
+    var message="PAUSED SEEK HELD / PRESS PLAY" if ok else (str(applied.get("message","PAUSED SEEK NEEDS A FRESH PAUSED TRACK")) if typeof(applied)==TYPE_DICTIONARY else "PAUSED SEEK NEEDS A FRESH PAUSED TRACK")
+    serial+=1
+    var id=str(serial)
+    if jobs.size()>=16:
+        var oldest=jobs.keys()[0]
+        for key in jobs:
+            if int(key)<int(oldest):oldest=key
+        jobs.erase(oldest)
+    jobs[id]={"request_id":request_id,"fingerprint":to_json(["paused_seek",value]),"result":{"operation":id,"state":"done" if ok else "error","message":message}}
     return _reply(202,{"operation":id,"state":"loading"})
 
 func _prepare_catalog():
@@ -287,6 +309,7 @@ func _queue_ready(ok,_action,snapshot,detail):
     var rows=[]
     var items=snapshot.get("items",[])
     var can_move=snapshot.get("can_move",false)
+    var can_paused_seek=queue_policy.paused_seek_target(snapshot,0,OS.get_unix_time(),OS.get_ticks_msec())>=0
     for index in range(items.size()):
         var item=items[index]
         var up=can_move and index>0 and queue_policy.movable(snapshot,items,item.item_id,items[index-1].item_id,-1)
@@ -294,7 +317,7 @@ func _queue_ready(ok,_action,snapshot,detail):
         rows.append({"id":index,"title":_safe(item.get("name","Untitled")),"artist":_safe(item.get("artist","")),"up":up,"down":down})
     queue_view={"id":int(active.id),"facade":active.facade,"client":active.client,"snapshot":snapshot.duplicate(true)}
     var message=detail if active.kind=="move" else "Upcoming Queue loaded."
-    _finish(true,{"queue":{"queue_id":queue_view.id,"can_move":can_move,"items":rows,"limit":10,"state":_safe(snapshot.get("state","unknown"))}},message)
+    _finish(true,{"queue":{"queue_id":queue_view.id,"can_move":can_move,"can_paused_seek":can_paused_seek,"items":rows,"limit":10,"state":_safe(snapshot.get("state","unknown"))}},message)
 
 func _finish(ok,data,message):
     if active.empty():return
