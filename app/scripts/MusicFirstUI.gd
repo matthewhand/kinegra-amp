@@ -2023,7 +2023,13 @@ func _seek_direction(seconds):
         return
     if app._seek_offline(seconds):
         _progress_elapsed = 0.2
+        # A synchronous progress refresh can clear the viewport focus owner
+        # when a control is raised/reflowed. Keep the remote focus on the
+        # seek button that the viewer just pressed.
+        var focused = root.get_focus_owner()
         _process(0.0)
+        if focused != null and is_instance_valid(focused) and focused.is_visible_in_tree():
+            focused.grab_focus()
     else:
         show_status("SEEK UNAVAILABLE / PRESS PLAY FIRST")
 

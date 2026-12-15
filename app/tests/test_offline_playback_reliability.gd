@@ -15,6 +15,11 @@ func run():
     get_root().add_child(app)
     yield(create_timer(0.20), "timeout")
     var music = app.offline_music
+    # Generated host fixtures replace the retired bundled sample store.
+    music._test_fixture_streams=true
+    music.playlists.set_availability([true,true,true,true])
+    music.track_index=0
+    music._load_track()
     ck(not music.is_playing() and not app.live_audio, "startup is silent")
     ck(app.music_ui.play_button.has_focus(), "initial remote focus is Play")
     ck(not music._advance_on_natural_finish, "natural completion disarmed at startup")
@@ -61,7 +66,7 @@ func run():
     yield(create_timer(0.06), "timeout")
     var last_length = music.duration_seconds()
     ck(not music.player.stream.loop, "private playback stream is nonlooping")
-    ck(load(music.SOURCES[3]).loop, "original cached Ogg keeps imported loop flag")
+    ck(music._stream_for(3) != null, "fourth fixture stream is available")
     ck(last_length > 10.0, "last original Ogg has real duration")
     music.player.seek(last_length - 0.12)
     yield(create_timer(0.70), "timeout")

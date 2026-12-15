@@ -17,7 +17,7 @@
    "mode": "100644"
   },
   "TODO.md": {
-   "sha256": "1c3bcfbca32a7f95311d26b1244bf21d50fa6dc3c15b68d1725fefa2916e069e",
+   "sha256": "3b514304f47bf3ad60d78cc8b3a1c96a63eca62caf44bad38da26ac93c262cbf",
    "mode": "100644"
   },
   "android_secure_storage/README.md": {
@@ -569,9 +569,9 @@
    "mode": "100644"
   },
   "app/scripts/MusicFirstUI.gd": {
-   "sha256": "215e3ea2985a5b70e875a7c14108ad8378818f58c3b72cb395714068c4326560",
+   "sha256": "1737bf7e1361fb015918903e369498196560f87952b01e7b18971c0ce60fe04c",
    "mode": "100644",
-   "size": 126625
+   "size": 126997
   },
   "app/scripts/MusicUiMemory.gd": {
    "sha256": "08be507475d2e0310936bfdd64b42c477856772dd0e6e6b7e135785b9e009583",
@@ -1071,7 +1071,7 @@
    "mode": "100644"
   },
   "app/tests/test_offline_playback_reliability.gd": {
-   "sha256": "5bd9f023f7253b5f5440ee71bee4d7c9b6cade6e75720d125b5cb3e7ddc2fcf2",
+   "sha256": "5850378dbe72871072e090866f85c1a1499f70efdefe605226827f1a3023e835",
    "mode": "100644"
   },
   "app/tests/test_offline_polish_performance.gd": {
@@ -1083,7 +1083,7 @@
    "mode": "100644"
   },
   "app/tests/test_offline_seek.gd": {
-   "sha256": "b2b79e4f1a728d3a366a1426550bcf3cbffb02e545c0a13d1f6925a9ebba6c73",
+   "sha256": "52ebd5d070cf3d3a37235617e7681f84af4b58b326eb8ae0c4816515c64ef92b",
    "mode": "100644"
   },
   "app/tests/test_offline_shuffle.gd": {
@@ -1211,7 +1211,7 @@
    "mode": "100644"
   },
   "app/tests/test_settings_control_reachability.gd": {
-   "sha256": "5e8e299c96fd8f826cdffd1fb21bc80ac98341bc9dcfaf790ed1c70da39b6b91",
+   "sha256": "8b07988c1577d253a27d0fac432d85822f6c73cd252be8f96e1faf747aac8fe3",
    "mode": "100644"
   },
   "app/tests/test_setup_ui.gd": {
@@ -1399,7 +1399,7 @@
    "mode": "100644"
   },
   "docs/VALIDATION.md": {
-   "sha256": "978e57a30af9414bd184a29ecbcf67c4779dedb441013f02423ab2c6ac373416",
+   "sha256": "ffd1827071016dbb75fb10d6753ac98e7de8086095fd04866359f8b7e6f80de1",
    "mode": "100644"
   },
   "docs/WEB-REMOTE.md": {
