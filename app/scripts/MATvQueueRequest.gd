@@ -28,6 +28,11 @@ func begin(host_node, facade, endpoint, credential, trust_private, requested, re
     if active or not requested in ["play","pause","stop","next","previous","read","items","seek_backward","seek_forward","remove","clear","move"]:
         return false
     if requested=="remove" and not policy.item_id(requested_argument):return false
+    if requested=="play" and requested_argument!=null:
+        if typeof(requested_argument)!=TYPE_DICTIONARY:return false
+        var held_position=requested_argument.get("position")
+        if not policy.item_id(requested_argument.get("item_id")) or typeof(held_position)!=TYPE_INT or held_position<0 or held_position>86400:return false
+        requested_argument=requested_argument.duplicate(true)
     if requested=="move":
         if typeof(requested_argument)!=TYPE_DICTIONARY or not policy.item_id(requested_argument.get("id")) or not policy.item_id(requested_argument.get("neighbor")) or not requested_argument.get("direction") in [-1,1]:return false
         requested_argument=requested_argument.duplicate(true)
@@ -129,6 +134,13 @@ func _on_snapshot(value):
         # A newly reconnected client has no stream to unpause. MA's Play can
         # unpause its stale server-side queue without rebuilding that stream.
         # Resume reopens the saved queue position; a live stream keeps Play.
+        # A held paused target is applied only because the user pressed Play.
+        # If it no longer matches this fresh paused item, resume instead.
+        if typeof(argument)==TYPE_DICTIONARY:
+            var held=policy.held_seek_position(value,argument,OS.get_unix_time(),OS.get_ticks_msec())
+            if held>=0:
+                _send_mutation("seek",held)
+                return
         _send_mutation(_play_request_command())
     elif action in ["seek_backward","seek_forward"]:
         var position=policy.seek_target(value,-10 if action=="seek_backward" else 10,OS.get_unix_time(),OS.get_ticks_msec())

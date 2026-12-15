@@ -134,6 +134,10 @@ def parser():
     move.add_argument('--item', type=int, required=True)
     move.add_argument('--direction', choices=['up', 'down'], required=True)
     move.add_argument('--request-id')
+    seek = sub.add_parser('queue-seek')
+    seek.add_argument('--queue-id', type=int, required=True, help='Snapshot handle from queue')
+    seek.add_argument('--direction', choices=['back', 'forward'], required=True)
+    seek.add_argument('--request-id')
     return p
 
 
@@ -150,7 +154,7 @@ def main(argv=None):
         if hasattr(args, 'queue_id') and not 1 <= args.queue_id <= 2147483647:
             raise RemoteError('Queue snapshot handle is invalid; refresh Queue.')
         request_id = None
-        if args.command in ['play-item', 'add', 'add-page', 'queue-move']:
+        if args.command in ['play-item', 'add', 'add-page', 'queue-move', 'queue-seek']:
             request_id = args.request_id or uuid.uuid4().hex
             if not re.fullmatch('[A-Za-z0-9_-]{8,64}', request_id):
                 raise RemoteError('Request IDs need 8–64 letters, numbers, underscores or hyphens.')
@@ -170,6 +174,9 @@ def main(argv=None):
             elif cmd == 'queue-move':
                 path = '/api/queue/move'
                 body = {'queue_id': args.queue_id, 'item': args.item, 'direction': args.direction, 'request_id': request_id}
+            elif cmd == 'queue-seek':
+                path = '/api/queue/seek'
+                body = {'queue_id': args.queue_id, 'direction': args.direction, 'request_id': request_id}
             else:
                 path = {'open': '/api/library/open', 'page': '/api/library/page', 'play-item': '/api/library/play', 'add': '/api/queue/add', 'add-page': '/api/queue/add-page'}[cmd]
                 body = {'page_id': args.page_id}

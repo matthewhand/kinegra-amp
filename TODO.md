@@ -41,10 +41,10 @@ Exit criterion met on host: the timer is reachable with the remote, works for bo
 
 ## Milestone 3 — Depth and parity
 
-- [#18 Support Music Assistant queue reordering and paused seek](https://github.com/matthewhand/kinegra-amp/issues/18) — **open**: reordering shipped; pause-preserving seek is blocked by the pinned server API (2.10.7 seek starts playback) and the agreed scope excludes a pending-seek workaround.
+- [#18 Support Music Assistant queue reordering and paused seek](https://github.com/matthewhand/kinegra-amp/issues/18) — **closed**: reordering shipped, and a paused ±10 target is held locally until explicit Play. The pinned 2.10.7 seek command still starts playback, so the hold is not sent while paused and is not a seek-then-pause.
 - [#19 Decode FLAC locally instead of transcoding on the helper host](https://github.com/matthewhand/kinegra-amp/issues/19) — **closed**.
 
-Exit criterion partly met: lossless local files play without a host-side transcode; paused seek remains upstream-blocked.
+Exit criterion met on host for the agreed paused-seek hold: lossless local files play without a host-side transcode, and a paused ±10 target is applied only when Play is pressed. The pinned server still has no pause-preserving seek.
 
 ## Milestone 4 — Evidence for release
 
@@ -62,7 +62,7 @@ Exit criterion met by the gate; a full 4-hour release artifact has not yet been 
 | Recovery | 4.5 | Offline copy restart, per-track retry, auth resume and credential recovery regressions pass. |
 | Evidence | 5 | Every shipped behaviour has a passing host regression, including the refreshed seek, reliability and settings fixtures, and a hash-bound 4-hour soak artifact. |
 
-**Overall: 4.7/5 — publication-ready.** The 4-hour host soak passed (14,406 s, exit 0, RSS 2,072 KB flat, 0 stuck states, 11,876 frame samples with 8.3 ms worst case). #18 is formally deferred: the pinned Music Assistant 2.10.7 seek command starts playback, and the agreed scope excludes a pending-seek workaround. Device playback and click-free crossfade remain SHIELD checks.
+**Overall: 4.7/5 — publication-ready.** The 4-hour host soak passed (14,406 s, exit 0, RSS 2,072 KB flat, 0 stuck states, 11,876 frame samples with 8.3 ms worst case). #18 is closed with a local paused-seek hold. The pinned Music Assistant 2.10.7 seek command still starts playback, so the held position is sent only with explicit Play. Device playback and click-free crossfade remain SHIELD checks.
 
 ## Out of scope
 

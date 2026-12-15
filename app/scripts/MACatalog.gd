@@ -559,6 +559,8 @@ func _complete(result, response_code, _headers, body, request_epoch):
         var response_clock=identity_policy.http_clock(_headers,received_ms,received_ms-started_ms if typeof(started_ms)==TYPE_INT and started_ms>=0 else -1)
         for clock_key in response_clock:clean[clock_key]=response_clock[clock_key]
         clean["active"]=value.get("active")==true
+        var media_type=current.get("media_type") if typeof(current)==TYPE_DICTIONARY else ""
+        if typeof(media_type)==TYPE_STRING and media_type.length()<=32 and not "://" in media_type:clean["media_type"]=media_type
         clean["current_index"]=value.get("current_index")
         clean["index_in_buffer"]=value.get("index_in_buffer")
         var duration=current.get("duration") if typeof(current)==TYPE_DICTIONARY else null
